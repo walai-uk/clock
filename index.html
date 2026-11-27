@@ -1,1 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="雙地時鐘">
+  <title>牛津・香港 雙地時鐘</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card-bg: #0e0f12;
+      --border: #22252c;
+      --text-main: #f5f7fa;
+      --text-sub: #9aa3b2;
+      --accent-uk: #60a5fa;
+      --accent-hk: #f59e0b;
+      --dim-opacity: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang HK", "Helvetica Neue", sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .app {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px 12px;
+      gap: 10px;
+      opacity: var(--dim-opacity);
+      transition: opacity 0.35s ease;
+    }
+
+    .clocks-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .city-group {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .city-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .uk .city-name { color: var(--accent-uk); }
+    .hk .city-name { color: var(--accent-hk); }
+
+    .tz-badge {
+      font-size: 11px;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .weather-box {
+      text-align: right;
+      line-height: 1.2;
+    }
+
+    .weather-main {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .weather-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: baseline;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+
+    .time-hm {
+      font-size: clamp(54px, 11vw, 84px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+
+    .time-sec {
+      font-size: clamp(22px, 4.2vw, 32px);
+      font-weight: 500;
+      color: var(--text-sub);
+      margin-left: 5px;
+    }
+
+    .date-row {
+      font-size: 16px;
+      color: #d1d5db;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+    }
+
+    .footer {
+      height: 40px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+    }
+
+    .lunar-text {
+      font-weight: 600;
+      color: #e5e7eb;
+      letter-spacing: 0.6px;
+    }
+
+    .meta-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* 直向畫面防走樣保護 */
+    @media (orientation: portrait) {
+      .clocks-grid {
+        grid-template-columns: 1fr;
+      }
+      .time-hm {
+        font-size: 62px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="clocks-grid">
+      <!-- 牛津 -->
+      <div class="card uk">
+        <div class="card-header">
+          <div class="city-group">
+            <span class="city-name">牛津</span>
+            <span class="tz-badge" id="uk-tz">GMT</span>
+          </div>
+          <div class="weather-box">
+            <div class="weather-main" id="uk-weather-main">--°C</div>
+            <div class="weather-sub" id="uk-weather-sub">載入天氣中...</div>
+          </div>
+        </div>
+        <div class="time-row">
+          <span class="time-hm" id="uk-hm">--:--</span>
+          <span class="time-sec" id="uk-sec">--</span>
+        </div>
+        <div class="date-row" id="uk-date">----年--月--日</div>
+      </div>
+
+      <!-- 香港 -->
+      <div class="card hk">
+        <div class="card-header">
+          <div class="city-group">
+            <span class="city-name">香港</span>
+            <span class="tz-badge">HKT</span>
+          </div>
+          <div class="weather-box">
+            <div class="weather-main" id="hk-weather-main">--°C</div>
+            <div class="weather-sub" id="hk-weather-sub">載入天氣中...</div>
+          </div>
+        </div>
+        <div class="time-row">
+          <span class="time-hm" id="hk-hm">--:--</span>
+          <span class="time-sec" id="hk-sec">--</span>
+        </div>
+        <div class="date-row" id="hk-date">----年--月--日</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="lunar-text" id="lunar-date">農曆載入中...</div>
+      <div class="meta-right">
+        <span id="time-diff">香港快 8 小時</span>
+        <span id="dim-label">亮度：標準</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+    const ZODIACS = ['鼠','牛','虎','兔','龍','蛇','馬','羊','猴','雞','狗','豬'];
+    const LUNAR_MONTHS = ['','正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','臘月'];
+    const LUNAR_DAYS = [
+      '','初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+      '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+      '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'
+    ];
+
+    function formatCityTime(date, tz) {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: tz,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(date);
+
+      const get = (t) => parts.find(p => p.type === t)?.value || '00';
+      const hm = `${get('hour')}:${get('minute')}`;
+      const sec = get('second');
+
+      const dateStr = new Intl.DateTimeFormat('zh-HK', {
+        timeZone: tz,
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long'
+      }).format(date);
+
+      const tzName = new Intl.DateTimeFormat('en-GB', {
+        timeZone: tz,
+        timeZoneName: 'short'
+      }).formatToParts(date).find(p => p.type === 'timeZoneName')?.value || '';
+
+      return { hm, sec, dateStr, tzName };
+    }
+
+    function formatLunarHK(date) {
+      try {
+        const parts = new Intl.DateTimeFormat('zh-Hant-u-ca-chinese', {
+          timeZone: 'Asia/Hong_Kong',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        }).formatToParts(date);
+
+        const relatedYear = parseInt(parts.find(p => p.type === 'relatedYear')?.value || date.getFullYear(), 10);
+        const rawMonth = parts.find(p => p.type === 'month')?.value || '';
+        const rawDay = parts.find(p => p.type === 'day')?.value || '';
+
+        const stem = STEMS[(relatedYear - 4) % 10];
+        const branch = BRANCHES[(relatedYear - 4) % 12];
+        const zodiac = ZODIACS[(relatedYear - 4) % 12];
+
+        let monthStr = rawMonth;
+        const mNum = parseInt(rawMonth.replace(/[^0-9]/g, ''), 10);
+        if (!isNaN(mNum) && LUNAR_MONTHS[mNum]) {
+          monthStr = (rawMonth.includes('閏') ? '閏' : '') + LUNAR_MONTHS[mNum];
+        }
+
+        let dayStr = rawDay;
+        const dNum = parseInt(rawDay.replace(/[^0-9]/g, ''), 10);
+        if (!isNaN(dNum) && LUNAR_DAYS[dNum]) {
+          dayStr = LUNAR_DAYS[dNum];
+        }
+
+        return `農曆 ${stem}${branch}年（${zodiac}）${monthStr}${dayStr}`;
+      } catch (e) {
+        return '農曆顯示不支援';
+      }
+    }
+
+    function getOffsetMinutes(date, tz) {
+      const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
+      const local = new Date(date.toLocaleString('en-US', { timeZone: tz }));
+      return Math.round((local - utc) / 60000);
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const uk = formatCityTime(now, 'Europe/London');
+      const hk = formatCityTime(now, 'Asia/Hong_Kong');
+
+      document.getElementById('uk-hm').textContent = uk.hm;
+      document.getElementById('uk-sec').textContent = uk.sec;
+      document.getElementById('uk-date').textContent = uk.dateStr;
+      document.getElementById('uk-tz').textContent = uk.tzName;
+
+      document.getElementById('hk-hm').textContent = hk.hm;
+      document.getElementById('hk-sec').textContent = hk.sec;
+      document.getElementById('hk-date').textContent = hk.dateStr;
+
+      document.getElementById('lunar-date').textContent = formatLunarHK(now);
+
+      const diffHours = Math.round((getOffsetMinutes(now, 'Asia/Hong_Kong') - getOffsetMinutes(now, 'Europe/London')) / 60);
+      document.getElementById('time-diff').textContent = `香港快 ${diffHours} 小時`;
+    }
+
+    function mapWeatherCode(code) {
+      if (code === 0) return { icon: '☀️', text: '晴朗' };
+      if (code <= 2) return { icon: '🌤️', text: '少雲' };
+      if (code === 3) return { icon: '☁️', text: '多雲' };
+      if (code === 45 || code === 48) return { icon: '🌫️', text: '有霧' };
+      if (code >= 51 && code <= 57) return { icon: '🌦️', text: '微雨' };
+      if (code >= 61 && code <= 67) return { icon: '🌧️', text: '下雨' };
+      if (code >= 71 && code <= 77) return { icon: '❄️', text: '下雪' };
+      if (code >= 80 && code <= 82) return { icon: '🌦️', text: '驟雨' };
+      if (code >= 85 && code <= 86) return { icon: '❄️', text: '陣雪' };
+      if (code >= 95) return { icon: '⛈️', text: '雷暴' };
+      return { icon: '🌡️', text: '天氣' };
+    }
+
+    async function fetchWeather(lat, lon, prefix) {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP error');
+        const data = await res.json();
+        const cur = data.current;
+        const w = mapWeatherCode(cur.weather_code);
+        const temp = Math.round(cur.temperature_2m);
+        const hum = Math.round(cur.relative_humidity_2m);
+        const tMin = Math.round(data.daily.temperature_2m_min[0]);
+        const tMax = Math.round(data.daily.temperature_2m_max[0]);
+
+        document.getElementById(`${prefix}-weather-main`).textContent = `${w.icon} ${temp}°C`;
+        document.getElementById(`${prefix}-weather-sub`).textContent = `${w.text} · ${tMin}°/${tMax}° · 濕度 ${hum}%`;
+      } catch (err) {
+        // 斷網時保留上次顯示結果，唔會變空白
+      }
+    }
+
+    function updateAllWeather() {
+      fetchWeather(51.7520, -1.2577, 'uk');  // 牛津
+      fetchWeather(22.3193, 114.1694, 'hk'); // 香港
+    }
+
+    // 輕觸螢幕切換亮度（標準 -> 微暗 -> 極暗）
+    const dimLevels = [
+      { opacity: '1', label: '亮度：標準' },
+      { opacity: '0.55', label: '亮度：微暗' },
+      { opacity: '0.25', label: '亮度：極暗' }
+    ];
+    let dimIdx = 0;
+
+    document.body.addEventListener('click', () => {
+      dimIdx = (dimIdx + 1) % dimLevels.length;
+      document.documentElement.style.setProperty('--dim-opacity', dimLevels[dimIdx].opacity);
+      document.getElementById('dim-label').textContent = dimLevels[dimIdx].label;
+    });
+
+    updateClocks();
+    updateAllWeather();
+    setInterval(updateClocks, 1000);
+    setInterval(updateAllWeather, 15 * 60 * 1000);
+  </script>
+</body>
+</html>
 
