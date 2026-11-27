@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="雙地時鐘">
   <title>牛津・香港 雙地時鐘</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;600&family=JetBrains+Mono:wght@200;400&family=Oswald:wght@300;500&family=Outfit:wght@200;300;600&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #000000;
@@ -18,6 +21,12 @@
       --solar-gold: #fbbf24;
       --sp-green: #1db954;
       --dim-opacity: 1;
+
+      /* 時鐘字款變數（可於 ⚙️ 即時切換） */
+      --clock-font: "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --clock-weight: 200;
+      --clock-sec-weight: 300;
+      --clock-tracking: -1.5px;
     }
 
     * {
@@ -39,7 +48,7 @@
       touch-action: manipulation;
     }
 
-    /* 最底預留 26px 空位避開座枱架底邊，視覺重心向上分中 */
+    /* 純黑無框，最底留 26px 空位避開座枱架底邊 */
     .app {
       width: 100vw;
       height: 100vh;
@@ -47,13 +56,13 @@
       background: var(--bg);
       display: flex;
       flex-direction: column;
-      padding: 10px 18px 26px;
+      padding: 10px 14px 26px;
       gap: 0;
       opacity: var(--dim-opacity);
       transition: opacity 0.35s ease;
     }
 
-    /* 上半部：左牛津、右香港（純黑無框＋中間幼線） */
+    /* 上半部：左右對稱兩個 Column，各自置中 */
     .clocks-grid {
       flex: 1;
       display: grid;
@@ -64,44 +73,41 @@
 
     .card {
       background: transparent;
+      padding: 0 10px;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      align-items: center;
+      text-align: center;
       gap: 10px;
       min-height: 0;
     }
 
     .card.uk {
-      padding-right: 18px;
       border-right: 1px solid var(--divider);
-    }
-
-    .card.hk {
-      padding-left: 18px;
     }
 
     .card-top {
       display: flex;
       align-items: baseline;
-      justify-content: space-between;
-      gap: 6px;
+      justify-content: center;
+      gap: 8px;
       flex-wrap: nowrap;
+      width: 100%;
     }
 
     .city-name {
       font-size: 19px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: 0.4px;
       white-space: nowrap;
     }
 
     .tz-info {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-sub);
-      font-weight: 500;
+      font-weight: 400;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     /* 牛津淺綠、香港淺藍（含地名、時分及秒數） */
@@ -120,47 +126,55 @@
     .time-block {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
+      width: 100%;
     }
 
     .time-row {
       display: flex;
       align-items: baseline;
+      justify-content: center;
       white-space: nowrap;
+      font-family: var(--clock-font);
       font-variant-numeric: tabular-nums;
-      line-height: 0.94;
+      line-height: 0.96;
     }
 
     .time-hm {
-      font-size: clamp(54px, 10.2vw, 76px);
-      font-weight: 700;
-      letter-spacing: -2.2px;
+      font-size: clamp(54px, 10vw, 76px);
+      font-weight: var(--clock-weight);
+      letter-spacing: var(--clock-tracking);
     }
 
     .time-sec {
       font-size: clamp(22px, 3.8vw, 30px);
-      font-weight: 500;
+      font-weight: var(--clock-sec-weight);
       opacity: 0.78;
       margin-left: 6px;
+      letter-spacing: 0;
     }
 
     .date-row {
       font-size: 16px;
       color: #d8dee9;
-      font-weight: 500;
-      margin-top: 5px;
-      letter-spacing: 0.3px;
+      font-weight: 400;
+      margin-top: 6px;
+      letter-spacing: 0.4px;
+      text-align: center;
     }
 
     .weather-row {
       display: flex;
       align-items: baseline;
-      gap: 10px;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
     }
 
     .weather-temp {
+      font-family: var(--clock-font);
       font-size: 25px;
-      font-weight: 700;
+      font-weight: 300;
       color: #f8fafc;
       line-height: 1;
       font-variant-numeric: tabular-nums;
@@ -170,7 +184,7 @@
     .weather-desc {
       font-size: 13.5px;
       color: var(--text-sub);
-      font-weight: 500;
+      font-weight: 400;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -181,7 +195,7 @@
       height: 34px;
       border-top: 1px solid var(--divider);
       border-bottom: 1px solid var(--divider);
-      padding: 0 2px;
+      padding: 0 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -191,7 +205,7 @@
 
     .lunar-date {
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 500;
       color: #eef2f7;
       letter-spacing: 0.4px;
       white-space: nowrap;
@@ -199,7 +213,7 @@
 
     .solar-term {
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--solar-gold);
       letter-spacing: 0.3px;
       white-space: nowrap;
@@ -209,7 +223,7 @@
 
     /* 底部：Spotify 無框播放列（歌名放高至首行） */
     .spotify-bar {
-      padding: 10px 2px 2px;
+      padding: 10px 4px 2px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -274,7 +288,7 @@
 
     .sp-title {
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 600;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
@@ -399,7 +413,7 @@
       display: none !important;
     }
 
-    /* Spotify 設定彈窗 */
+    /* 設定彈窗（含字款切換＋Spotify） */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -442,7 +456,8 @@
       margin-bottom: 4px;
     }
 
-    .modal input {
+    .modal input,
+    .modal select {
       width: 100%;
       background: #0b0d12;
       border: 1px solid #2d3340;
@@ -473,13 +488,11 @@
         grid-template-columns: 1fr;
       }
       .card.uk {
-        padding-right: 0;
         padding-bottom: 12px;
         border-right: none;
         border-bottom: 1px solid var(--divider);
       }
       .card.hk {
-        padding-left: 0;
         padding-top: 12px;
       }
       .time-hm {
@@ -490,9 +503,9 @@
       }
       .lunar-strip {
         height: auto;
-        padding: 6px 2px;
+        padding: 6px 4px;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
         gap: 2px;
       }
     }
@@ -501,11 +514,11 @@
 <body>
   <div class="app" id="app">
     <div class="clocks-grid" id="clocks-area">
-      <!-- 左：英國 牛津（淺綠） -->
+      <!-- 左：英國 牛津（淺綠，獨立 Column 置中） -->
       <div class="card uk">
         <div class="card-top">
           <span class="city-name">英國 牛津</span>
-          <span class="tz-info" id="uk-tz">GMT・UTC+0・慢8小時</span>
+          <span class="tz-info" id="uk-tz">GMT・UTC+0</span>
         </div>
         <div class="time-block">
           <div class="time-row">
@@ -520,7 +533,7 @@
         </div>
       </div>
 
-      <!-- 右：香港（淺藍） -->
+      <!-- 右：香港（淺藍，獨立 Column 置中） -->
       <div class="card hk">
         <div class="card-top">
           <span class="city-name">香港</span>
@@ -571,7 +584,7 @@
             <button class="btn" id="btn-next" type="button" title="下一首">⏭</button>
           </div>
           <button class="btn btn-subtle" id="btn-dim" type="button" title="切換亮度">☀️</button>
-          <button class="btn btn-subtle" id="btn-sp-settings" type="button" title="Spotify 設定">⚙️</button>
+          <button class="btn btn-subtle" id="btn-sp-settings" type="button" title="設定">⚙️</button>
         </div>
       </div>
 
@@ -585,12 +598,23 @@
     </div>
   </div>
 
-  <!-- Spotify 設定 / iOS 15 授權同步視窗 -->
+  <!-- 設定視窗（字款＋Spotify） -->
   <div class="modal-backdrop hidden" id="sp-modal">
     <div class="modal">
-      <h3>Spotify 連接設定（PKCE）</h3>
+      <h3>顯示與 Spotify 設定</h3>
 
       <div class="modal-row">
+        <label>時鐘字款風格（即時生效並自動儲存）</label>
+        <select id="select-font">
+          <option value="thin-sans">極幼現代（Helvetica Neue / Inter UltraLight）</option>
+          <option value="light-geo">圓潤幾何幼體（Outfit Light）</option>
+          <option value="condensed">高瘦窄身數字（Oswald / DIN 風格）</option>
+          <option value="mono-thin">等寬數碼幼體（JetBrains Mono Thin）</option>
+          <option value="bold-ios">經典粗體（iOS SF Pro Bold）</option>
+        </select>
+      </div>
+
+      <div class="modal-row" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #262b36;">
         <label>Redirect URI（請填入 Spotify Developer Dashboard）</label>
         <input type="text" id="input-redirect" readonly>
       </div>
@@ -621,6 +645,55 @@
   <script>
     const DEFAULT_SPOTIFY_CLIENT_ID = '';
     const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+    // ===== 0. 字款切換 =====
+    const FONT_PRESETS = {
+      'thin-sans': {
+        family: '"Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+        weight: '200',
+        secWeight: '300',
+        tracking: '-1.5px'
+      },
+      'light-geo': {
+        family: '"Outfit", -apple-system, BlinkMacSystemFont, sans-serif',
+        weight: '300',
+        secWeight: '300',
+        tracking: '-1px'
+      },
+      'condensed': {
+        family: '"Oswald", "DIN Condensed", "Helvetica Neue", sans-serif',
+        weight: '300',
+        secWeight: '300',
+        tracking: '1px'
+      },
+      'mono-thin': {
+        family: '"JetBrains Mono", "Menlo", monospace',
+        weight: '200',
+        secWeight: '300',
+        tracking: '-2px'
+      },
+      'bold-ios': {
+        family: '-apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif',
+        weight: '700',
+        secWeight: '500',
+        tracking: '-2.2px'
+      }
+    };
+
+    function applyFontPreset(key) {
+      const p = FONT_PRESETS[key] || FONT_PRESETS['thin-sans'];
+      const root = document.documentElement.style;
+      root.setProperty('--clock-font', p.family);
+      root.setProperty('--clock-weight', p.weight);
+      root.setProperty('--clock-sec-weight', p.secWeight);
+      root.setProperty('--clock-tracking', p.tracking);
+      localStorage.setItem('clock_font_preset', key);
+    }
+
+    const selectFont = document.getElementById('select-font');
+    selectFont.addEventListener('change', () => {
+      applyFontPreset(selectFont.value);
+    });
 
     // ===== 1. 時間、農曆、二十四節氣 =====
     const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
@@ -777,14 +850,12 @@
       const hk = formatCityTime(now, 'Asia/Hong_Kong');
 
       const ukOffsetH = Math.round(getOffsetMinutes(now, 'Europe/London') / 60);
-      const hkOffsetH = Math.round(getOffsetMinutes(now, 'Asia/Hong_Kong') / 60);
-      const diffHours = hkOffsetH - ukOffsetH;
       const utcSign = ukOffsetH >= 0 ? `+${ukOffsetH}` : `${ukOffsetH}`;
 
       document.getElementById('uk-hm').textContent = uk.hm;
       document.getElementById('uk-sec').textContent = uk.sec;
       document.getElementById('uk-date').textContent = uk.dateStr;
-      document.getElementById('uk-tz').textContent = `${uk.tzName}・UTC${utcSign}・慢${diffHours}小時`;
+      document.getElementById('uk-tz').textContent = `${uk.tzName}・UTC${utcSign}`;
 
       document.getElementById('hk-hm').textContent = hk.hm;
       document.getElementById('hk-sec').textContent = hk.sec;
@@ -1117,6 +1188,7 @@
     const modalStatus = document.getElementById('modal-status');
 
     function openModal(msg = '') {
+      selectFont.value = localStorage.getItem('clock_font_preset') || 'thin-sans';
       inputRedirect.value = REDIRECT_URI;
       inputClientId.value = getClientId();
       modalStatus.textContent = msg;
@@ -1186,6 +1258,10 @@
 
     // ===== 啟動 =====
     async function init() {
+      const savedFont = localStorage.getItem('clock_font_preset') || 'thin-sans';
+      applyFontPreset(savedFont);
+      selectFont.value = savedFont;
+
       updateClocks();
       updateAllWeather();
       setInterval(updateClocks, 1000);
