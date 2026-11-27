@@ -10,10 +10,9 @@
   <style>
     :root {
       --bg: #000000;
-      --card-bg: #0e0f12;
-      --border: #22252c;
+      --divider: rgba(255, 255, 255, 0.13);
       --text-main: #f5f7fa;
-      --text-sub: #9aa3b2;
+      --text-sub: #8e98a8;
       --accent-uk: #86efac;
       --accent-hk: #7dd3fc;
       --solar-gold: #fbbf24;
@@ -40,56 +39,72 @@
       touch-action: manipulation;
     }
 
+    /* 最底預留 26px 空位避開座枱架底邊，視覺重心向上分中 */
     .app {
       width: 100vw;
       height: 100vh;
       height: 100dvh;
+      background: var(--bg);
       display: flex;
       flex-direction: column;
-      padding: 10px 14px 10px;
-      gap: 9px;
+      padding: 10px 18px 26px;
+      gap: 0;
       opacity: var(--dim-opacity);
       transition: opacity 0.35s ease;
     }
 
+    /* 上半部：左牛津、右香港（純黑無框＋中間幼線） */
     .clocks-grid {
       flex: 1;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
       min-height: 0;
+      padding-bottom: 10px;
     }
 
     .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 15px;
+      background: transparent;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
     }
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
+    .card.uk {
+      padding-right: 18px;
+      border-right: 1px solid var(--divider);
     }
 
-    .city-group {
+    .card.hk {
+      padding-left: 18px;
+    }
+
+    .card-top {
       display: flex;
       align-items: baseline;
+      justify-content: space-between;
       gap: 6px;
-      flex-shrink: 0;
+      flex-wrap: nowrap;
     }
 
     .city-name {
-      font-size: 24px;
+      font-size: 19px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
     }
 
+    .tz-info {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 牛津淺綠、香港淺藍（含地名、時分及秒數） */
     .uk .city-name,
     .uk .time-hm,
     .uk .time-sec {
@@ -102,112 +117,112 @@
       color: var(--accent-hk);
     }
 
-    .tz-badge {
-      font-size: 11px;
-      color: var(--text-sub);
-      border: 1px solid var(--border);
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-
-    .weather-box {
-      text-align: right;
-      line-height: 1.22;
-    }
-
-    .weather-main {
-      font-size: 21px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
-    }
-
-    .weather-sub {
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-top: 2px;
-      white-space: nowrap;
-    }
-
-    /* 時鐘與日期升高並緊貼 */
-    .main-block {
-      margin-top: 10px;
+    .time-block {
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
     }
 
     .time-row {
       display: flex;
       align-items: baseline;
-      justify-content: center;
+      white-space: nowrap;
       font-variant-numeric: tabular-nums;
-      line-height: 1;
+      line-height: 0.94;
     }
 
     .time-hm {
-      font-size: clamp(54px, 10.6vw, 80px);
+      font-size: clamp(54px, 10.2vw, 76px);
       font-weight: 700;
-      line-height: 1;
-      letter-spacing: -2px;
+      letter-spacing: -2.2px;
     }
 
     .time-sec {
       font-size: clamp(22px, 3.8vw, 30px);
       font-weight: 500;
-      opacity: 0.72;
-      margin-left: 5px;
+      opacity: 0.78;
+      margin-left: 6px;
     }
 
     .date-row {
-      font-size: 19px;
-      color: #e5e7eb;
+      font-size: 16px;
+      color: #d8dee9;
       font-weight: 500;
-      letter-spacing: 0.3px;
-      text-align: center;
-      margin-top: 4px;
-    }
-
-    /* 農曆與二十四節氣（僅香港卡片） */
-    .lunar-block {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-      width: 100%;
-      text-align: center;
-      line-height: 1.35;
-    }
-
-    .lunar-date {
-      font-size: 17px;
-      font-weight: 600;
-      color: #f3f4f6;
-      letter-spacing: 0.4px;
-    }
-
-    .solar-term {
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--solar-gold);
-      margin-top: 2px;
+      margin-top: 5px;
       letter-spacing: 0.3px;
     }
 
-    /* 底部 Spotify 控制列 */
-    .spotify-bar {
-      height: 60px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 0 12px;
+    .weather-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .weather-temp {
+      font-size: 25px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .weather-desc {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 中間：農曆及二十四節氣（上下幼線分隔） */
+    .lunar-strip {
+      height: 34px;
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
+      padding: 0 2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-shrink: 0;
+    }
+
+    .lunar-date {
+      font-size: 15px;
+      font-weight: 600;
+      color: #eef2f7;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .solar-term {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--solar-gold);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 底部：Spotify 無框播放列（歌名放高至首行） */
+    .spotify-bar {
+      padding: 10px 2px 2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 0;
     }
 
     .sp-left {
@@ -219,18 +234,16 @@
     }
 
     .sp-art {
-      width: 42px;
-      height: 42px;
-      border-radius: 8px;
-      background: #181a20;
-      border: 1px solid var(--border);
-      object-fit: cover;
+      width: 40px;
+      height: 40px;
+      border-radius: 7px;
+      background: #111318;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--sp-green);
-      font-size: 20px;
+      font-size: 18px;
       overflow: hidden;
     }
 
@@ -244,24 +257,59 @@
     .sp-meta {
       min-width: 0;
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .sp-track-line {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sp-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: #f5f7fa;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .sp-sub {
-      font-size: 12px;
-      color: var(--text-sub);
+    .sp-artist {
+      font-size: 13px;
+      color: #b4becd;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 2px;
+    }
+
+    .sp-status-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--sp-green);
+      text-transform: uppercase;
+    }
+
+    .sp-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sp-green);
+      display: inline-block;
+    }
+
+    .sp-dot.paused {
+      background: var(--text-sub);
     }
 
     .sp-controls {
@@ -272,14 +320,14 @@
     }
 
     .btn {
-      background: #181b22;
+      background: rgba(255, 255, 255, 0.08);
       color: #e5e7eb;
-      border: 1px solid #2a2e38;
-      border-radius: 10px;
-      height: 36px;
-      min-width: 36px;
+      border: none;
+      border-radius: 999px;
+      height: 33px;
+      min-width: 33px;
       padding: 0 8px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -289,35 +337,62 @@
 
     .btn:active {
       transform: scale(0.94);
-      background: #252a35;
+      background: rgba(255, 255, 255, 0.16);
     }
 
     .btn-play {
       background: var(--sp-green);
-      border-color: var(--sp-green);
       color: #04130a;
-      min-width: 42px;
-      font-size: 16px;
-    }
-
-    .btn-play:active {
-      background: #189c46;
+      min-width: 40px;
+      font-size: 15px;
     }
 
     .btn-connect {
       background: var(--sp-green);
-      border-color: var(--sp-green);
       color: #04130a;
-      padding: 0 14px;
-      font-size: 13.5px;
+      padding: 0 13px;
+      font-size: 12.5px;
       font-weight: 700;
     }
 
     .btn-subtle {
       background: transparent;
-      border-color: #242832;
       color: var(--text-sub);
       font-size: 14px;
+    }
+
+    /* 進度條列 */
+    .sp-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sp-time {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      min-width: 30px;
+    }
+
+    .sp-time.right {
+      text-align: right;
+    }
+
+    .sp-progress-track {
+      flex: 1;
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .sp-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--sp-green);
+      border-radius: 999px;
+      transition: width 0.4s linear;
     }
 
     .hidden {
@@ -328,7 +403,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -393,16 +468,32 @@
       margin-top: 6px;
     }
 
-    /* 直向畫面防走樣保護 */
     @media (orientation: portrait) {
       .clocks-grid {
         grid-template-columns: 1fr;
       }
-      .time-hm {
-        font-size: 60px;
+      .card.uk {
+        padding-right: 0;
+        padding-bottom: 12px;
+        border-right: none;
+        border-bottom: 1px solid var(--divider);
       }
-      .sp-vol {
-        display: none;
+      .card.hk {
+        padding-left: 0;
+        padding-top: 12px;
+      }
+      .time-hm {
+        font-size: 58px;
+      }
+      .time-sec {
+        font-size: 24px;
+      }
+      .lunar-strip {
+        height: auto;
+        padding: 6px 2px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
       }
     }
   </style>
@@ -410,93 +501,103 @@
 <body>
   <div class="app" id="app">
     <div class="clocks-grid" id="clocks-area">
-      <!-- 牛津 -->
+      <!-- 左：英國 牛津（淺綠） -->
       <div class="card uk">
-        <div class="card-header">
-          <div class="city-group">
-            <span class="city-name">牛津</span>
-            <span class="tz-badge" id="uk-tz">GMT</span>
-          </div>
-          <div class="weather-box">
-            <div class="weather-main" id="uk-weather-main">--°C</div>
-            <div class="weather-sub" id="uk-weather-sub">載入天氣中...</div>
-          </div>
+        <div class="card-top">
+          <span class="city-name">英國 牛津</span>
+          <span class="tz-info" id="uk-tz">GMT・UTC+0・慢8小時</span>
         </div>
-        <div class="main-block">
+        <div class="time-block">
           <div class="time-row">
             <span class="time-hm" id="uk-hm">--:--</span>
             <span class="time-sec" id="uk-sec">--</span>
           </div>
-          <div class="date-row" id="uk-date">----年--月--日</div>
+          <div class="date-row" id="uk-date">--月--日・星期-</div>
+        </div>
+        <div class="weather-row">
+          <span class="weather-temp" id="uk-temp">--°</span>
+          <span class="weather-desc" id="uk-weather-desc">載入天氣中...</span>
         </div>
       </div>
 
-      <!-- 香港 -->
+      <!-- 右：香港（淺藍） -->
       <div class="card hk">
-        <div class="card-header">
-          <div class="city-group">
-            <span class="city-name">香港</span>
-            <span class="tz-badge">HKT</span>
-          </div>
-          <div class="weather-box">
-            <div class="weather-main" id="hk-weather-main">--°C</div>
-            <div class="weather-sub" id="hk-weather-sub">載入天氣中...</div>
-          </div>
+        <div class="card-top">
+          <span class="city-name">香港</span>
+          <span class="tz-info">HKT・UTC+8</span>
         </div>
-        <div class="main-block">
+        <div class="time-block">
           <div class="time-row">
             <span class="time-hm" id="hk-hm">--:--</span>
             <span class="time-sec" id="hk-sec">--</span>
           </div>
-          <div class="date-row" id="hk-date">----年--月--日</div>
-          <div class="lunar-block">
-            <div class="lunar-date" id="lunar-date">農曆載入中...</div>
-            <div class="solar-term" id="solar-term">節氣計算中...</div>
-          </div>
+          <div class="date-row" id="hk-date">--月--日・星期-</div>
+        </div>
+        <div class="weather-row">
+          <span class="weather-temp" id="hk-temp">--°</span>
+          <span class="weather-desc" id="hk-weather-desc">載入天氣中...</span>
         </div>
       </div>
     </div>
 
-    <!-- 底部 Spotify 控制列 -->
+    <!-- 中間：農曆及二十四節氣 -->
+    <div class="lunar-strip" id="lunar-area">
+      <div class="lunar-date" id="lunar-date">農曆載入中...</div>
+      <div class="solar-term" id="solar-term">節氣計算中...</div>
+    </div>
+
+    <!-- 底部：Spotify 播放列（歌名升高置頂） -->
     <div class="spotify-bar" id="spotify-bar">
-      <div class="sp-left">
-        <div class="sp-art" id="sp-art">♪</div>
-        <div class="sp-meta">
-          <div class="sp-title" id="sp-title">Spotify 未連接</div>
-          <div class="sp-sub" id="sp-sub">點右方「連接 Spotify」設定 Client ID</div>
+      <div class="sp-top">
+        <div class="sp-left">
+          <div class="sp-art" id="sp-art">♪</div>
+          <div class="sp-meta">
+            <div class="sp-track-line">
+              <span class="sp-title" id="sp-title">請連接 Spotify</span>
+              <span class="sp-artist" id="sp-artist"></span>
+            </div>
+            <div class="sp-status-row">
+              <span class="sp-dot paused" id="sp-dot"></span>
+              <span id="sp-status-text">SPOTIFY 未連接</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-controls">
+          <button class="btn btn-connect" id="btn-connect" type="button">連接 Spotify</button>
+          <div class="sp-controls hidden" id="sp-active-btns">
+            <button class="btn" id="btn-prev" type="button" title="上一首">⏮</button>
+            <button class="btn btn-play" id="btn-play" type="button" title="播放/暫停">▶</button>
+            <button class="btn" id="btn-next" type="button" title="下一首">⏭</button>
+          </div>
+          <button class="btn btn-subtle" id="btn-dim" type="button" title="切換亮度">☀️</button>
+          <button class="btn btn-subtle" id="btn-sp-settings" type="button" title="Spotify 設定">⚙️</button>
         </div>
       </div>
 
-      <div class="sp-controls">
-        <button class="btn btn-connect" id="btn-connect" type="button">連接 Spotify</button>
-
-        <div class="sp-controls hidden" id="sp-active-btns">
-          <button class="btn" id="btn-prev" type="button" title="上一首">⏮</button>
-          <button class="btn btn-play" id="btn-play" type="button" title="播放/暫停">▶</button>
-          <button class="btn" id="btn-next" type="button" title="下一首">⏭</button>
-          <button class="btn btn-subtle sp-vol" id="btn-vol-down" type="button" title="細聲">−</button>
-          <button class="btn btn-subtle sp-vol" id="btn-vol-up" type="button" title="大聲">+</button>
+      <div class="sp-progress-row">
+        <span class="sp-time" id="sp-elapsed">0:00</span>
+        <div class="sp-progress-track">
+          <div class="sp-progress-fill" id="sp-progress-fill"></div>
         </div>
-
-        <button class="btn btn-subtle" id="btn-dim" type="button" title="切換亮度">☀️</button>
-        <button class="btn btn-subtle" id="btn-sp-settings" type="button" title="Spotify 設定">⚙️</button>
+        <span class="sp-time right" id="sp-duration">0:00</span>
       </div>
     </div>
   </div>
 
   <!-- Spotify 設定 / iOS 15 授權同步視窗 -->
   <div class="modal-backdrop hidden" id="sp-modal">
-    <div class="modal" id="sp-modal-box">
+    <div class="modal">
       <h3>Spotify 連接設定（PKCE）</h3>
 
       <div class="modal-row">
-        <label>Redirect URI（請原封不動填入 Spotify Developer Dashboard）</label>
+        <label>Redirect URI（請填入 Spotify Developer Dashboard）</label>
         <input type="text" id="input-redirect" readonly>
       </div>
 
       <div class="modal-row">
         <label>Spotify Client ID（32位英數字）</label>
-        <input type="text" id="input-client-id" placeholder="貼上你喺 Spotify Dashboard 拎到嘅 Client ID">
+        <input type="text" id="input-client-id" placeholder="貼上 32 位 Client ID">
       </div>
 
       <div class="modal-actions">
@@ -506,8 +607,8 @@
       </div>
 
       <div class="modal-row" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #262b36;">
-        <label>iPhone 7 主畫面全螢幕同步碼（如喺主畫面登入跳出 Safari 時使用）</label>
-        <input type="text" id="input-sync-code" placeholder="喺 Safari 登入後按「匯出同步碼」，再貼入主畫面 App 按「套用」">
+        <label>iPhone 7 主畫面全螢幕同步碼</label>
+        <input type="text" id="input-sync-code" placeholder="喺 Safari 匯出同步碼後，貼入主畫面 App 按套用">
         <div class="modal-actions">
           <button class="btn btn-subtle" id="btn-export-sync" type="button">匯出同步碼</button>
           <button class="btn btn-subtle" id="btn-import-sync" type="button">套用同步碼</button>
@@ -518,14 +619,12 @@
   </div>
 
   <script>
-    // 如想直接寫死 Client ID，可貼喺下面單引號入面（留空則由介面輸入）
     const DEFAULT_SPOTIFY_CLIENT_ID = '';
     const REDIRECT_URI = window.location.origin + window.location.pathname;
 
     // ===== 1. 時間、農曆、二十四節氣 =====
     const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
     const BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
-    const ZODIACS = ['鼠','牛','虎','兔','龍','蛇','馬','羊','猴','雞','狗','豬'];
     const LUNAR_MONTHS = ['','正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','臘月'];
     const LUNAR_DAYS = [
       '','初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
@@ -554,7 +653,12 @@
       return ((lambda % 360) + 360) % 360;
     }
 
-    function getSolarTermHK(now) {
+    function formatHkMonthDay(hkMidnightUtcMs) {
+      const d = new Date(hkMidnightUtcMs + 8 * 3600000);
+      return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+    }
+
+    function getSolarTermDetailHK(now) {
       const parts = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Asia/Hong_Kong',
         year: 'numeric',
@@ -565,45 +669,58 @@
       const m = parseInt(parts.find(p => p.type === 'month').value, 10);
       const d = parseInt(parts.find(p => p.type === 'day').value, 10);
 
-      const hkStartUtc = Date.UTC(y, m - 1, d, 0, 0, 0) - 8 * 3600000;
-      const idxStart = Math.floor(sunApparentLongitude(hkStartUtc) / 15);
-      const idxEnd = Math.floor(sunApparentLongitude(hkStartUtc + 86400000) / 15);
+      const t0 = Date.UTC(y, m - 1, d, 0, 0, 0) - 8 * 3600000;
+      const idx0 = Math.floor(sunApparentLongitude(t0) / 15);
+      const idx1 = Math.floor(sunApparentLongitude(t0 + 86400000) / 15);
 
-      if (idxStart !== idxEnd) {
-        return `今日節氣：${SOLAR_TERMS[idxEnd]}`;
-      }
-
-      const currentTerm = SOLAR_TERMS[idxStart];
-      for (let offset = 1; offset <= 20; offset++) {
-        const s1 = Math.floor(sunApparentLongitude(hkStartUtc + offset * 86400000) / 15);
-        const s2 = Math.floor(sunApparentLongitude(hkStartUtc + (offset + 1) * 86400000) / 15);
-        if (s1 !== s2) {
-          return `節氣：${currentTerm} · 距${SOLAR_TERMS[s2]} ${offset} 日`;
+      let nextTerm = '';
+      let nextDate = '';
+      for (let fwd = 1; fwd <= 20; fwd++) {
+        const f0 = Math.floor(sunApparentLongitude(t0 + fwd * 86400000) / 15);
+        const f1 = Math.floor(sunApparentLongitude(t0 + (fwd + 1) * 86400000) / 15);
+        if (f0 !== f1) {
+          nextTerm = SOLAR_TERMS[f1];
+          nextDate = formatHkMonthDay(t0 + fwd * 86400000);
+          break;
         }
       }
-      return `節氣：${currentTerm}`;
+
+      if (idx0 !== idx1) {
+        return `節氣 今日${SOLAR_TERMS[idx1]}・${nextTerm} ${nextDate}`;
+      }
+
+      let daysAfter = 1;
+      for (let back = 1; back <= 20; back++) {
+        const b0 = Math.floor(sunApparentLongitude(t0 - back * 86400000) / 15);
+        const b1 = Math.floor(sunApparentLongitude(t0 - (back - 1) * 86400000) / 15);
+        if (b0 !== b1) {
+          daysAfter = back;
+          break;
+        }
+      }
+
+      return `節氣 ${SOLAR_TERMS[idx0]}後第${daysAfter}日・${nextTerm} ${nextDate}`;
     }
 
     function formatCityTime(date, tz) {
-      const parts = new Intl.DateTimeFormat('en-GB', {
+      const timeParts = new Intl.DateTimeFormat('en-GB', {
         timeZone: tz,
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
+        month: 'numeric',
+        day: 'numeric',
         hour12: false
       }).formatToParts(date);
 
-      const get = (t) => parts.find(p => p.type === t)?.value || '00';
+      const get = (t) => timeParts.find(p => p.type === t)?.value || '00';
       const hm = `${get('hour')}:${get('minute')}`;
       const sec = get('second');
-
-      const dateStr = new Intl.DateTimeFormat('zh-HK', {
+      const weekday = new Intl.DateTimeFormat('zh-HK', {
         timeZone: tz,
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
         weekday: 'long'
       }).format(date);
+      const dateStr = `${get('month')}月${get('day')}日・${weekday}`;
 
       const tzName = new Intl.DateTimeFormat('en-GB', {
         timeZone: tz,
@@ -628,7 +745,6 @@
 
         const stem = STEMS[(relatedYear - 4) % 10];
         const branch = BRANCHES[(relatedYear - 4) % 12];
-        const zodiac = ZODIACS[(relatedYear - 4) % 12];
 
         let monthStr = rawMonth;
         const mNum = parseInt(rawMonth.replace(/[^0-9]/g, ''), 10);
@@ -642,7 +758,7 @@
           dayStr = LUNAR_DAYS[dNum];
         }
 
-        return `農曆 ${stem}${branch}年（${zodiac}）${monthStr}${dayStr}`;
+        return `農曆${stem}${branch}年${monthStr}${dayStr}`;
       } catch (e) {
         return '農曆顯示不支援';
       }
@@ -659,12 +775,16 @@
       const now = new Date();
       const uk = formatCityTime(now, 'Europe/London');
       const hk = formatCityTime(now, 'Asia/Hong_Kong');
-      const diffHours = Math.round((getOffsetMinutes(now, 'Asia/Hong_Kong') - getOffsetMinutes(now, 'Europe/London')) / 60);
+
+      const ukOffsetH = Math.round(getOffsetMinutes(now, 'Europe/London') / 60);
+      const hkOffsetH = Math.round(getOffsetMinutes(now, 'Asia/Hong_Kong') / 60);
+      const diffHours = hkOffsetH - ukOffsetH;
+      const utcSign = ukOffsetH >= 0 ? `+${ukOffsetH}` : `${ukOffsetH}`;
 
       document.getElementById('uk-hm').textContent = uk.hm;
       document.getElementById('uk-sec').textContent = uk.sec;
       document.getElementById('uk-date').textContent = uk.dateStr;
-      document.getElementById('uk-tz').textContent = `${uk.tzName} · -${diffHours}h`;
+      document.getElementById('uk-tz').textContent = `${uk.tzName}・UTC${utcSign}・慢${diffHours}小時`;
 
       document.getElementById('hk-hm').textContent = hk.hm;
       document.getElementById('hk-sec').textContent = hk.sec;
@@ -673,8 +793,10 @@
       if (hk.dateStr !== lastSolarDayKey) {
         lastSolarDayKey = hk.dateStr;
         document.getElementById('lunar-date').textContent = formatLunarHK(now);
-        document.getElementById('solar-term').textContent = getSolarTermHK(now);
+        document.getElementById('solar-term').textContent = getSolarTermDetailHK(now);
       }
+
+      tickSpotifyProgress();
     }
 
     // ===== 2. 天氣（Open-Meteo） =====
@@ -693,7 +815,7 @@
     }
 
     async function fetchWeather(lat, lon, prefix) {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error('HTTP error');
@@ -701,12 +823,11 @@
         const cur = data.current;
         const w = mapWeatherCode(cur.weather_code);
         const temp = Math.round(cur.temperature_2m);
-        const hum = Math.round(cur.relative_humidity_2m);
         const tMin = Math.round(data.daily.temperature_2m_min[0]);
         const tMax = Math.round(data.daily.temperature_2m_max[0]);
 
-        document.getElementById(`${prefix}-weather-main`).textContent = `${w.icon} ${temp}°C`;
-        document.getElementById(`${prefix}-weather-sub`).textContent = `${w.text} · ${tMin}°/${tMax}° · 濕度 ${hum}%`;
+        document.getElementById(`${prefix}-temp`).textContent = `${w.icon} ${temp}°`;
+        document.getElementById(`${prefix}-weather-desc`).textContent = `${w.text}・高 ${tMax}° 低 ${tMin}°`;
       } catch (err) {}
     }
 
@@ -730,18 +851,44 @@
     }
 
     document.getElementById('clocks-area').addEventListener('click', cycleDim);
+    document.getElementById('lunar-area').addEventListener('click', cycleDim);
     document.getElementById('btn-dim').addEventListener('click', (e) => {
       e.stopPropagation();
       cycleDim();
     });
 
-    // ===== 4. Spotify Web API (PKCE 自動續期) =====
+    // ===== 4. Spotify Web API (PKCE + 進度條) =====
     const SP_SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
     let spState = {
       isPlaying: false,
-      volume: 50,
-      pollTimer: null
+      progressMs: 0,
+      durationMs: 0,
+      lastUpdateTs: 0
     };
+
+    function formatMs(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function tickSpotifyProgress() {
+      if (!spState.durationMs) {
+        document.getElementById('sp-elapsed').textContent = '0:00';
+        document.getElementById('sp-duration').textContent = '0:00';
+        document.getElementById('sp-progress-fill').style.width = '0%';
+        return;
+      }
+      const elapsed = spState.isPlaying
+        ? Math.min(spState.durationMs, spState.progressMs + (Date.now() - spState.lastUpdateTs))
+        : spState.progressMs;
+      const pct = Math.min(100, Math.max(0, (elapsed / spState.durationMs) * 100));
+
+      document.getElementById('sp-elapsed').textContent = formatMs(elapsed);
+      document.getElementById('sp-duration').textContent = formatMs(spState.durationMs);
+      document.getElementById('sp-progress-fill').style.width = `${pct.toFixed(1)}%`;
+    }
 
     function getClientId() {
       return (localStorage.getItem('sp_client_id') || DEFAULT_SPOTIFY_CLIENT_ID || '').trim();
@@ -790,7 +937,6 @@
       const error = params.get('error');
       if (error) {
         window.history.replaceState({}, document.title, REDIRECT_URI);
-        setSpText('Spotify 授權已取消', '按「連接 Spotify」重試');
         return;
       }
       if (!code) return;
@@ -812,9 +958,7 @@
           })
         });
         const data = await res.json();
-        if (data.access_token) {
-          saveTokens(data);
-        }
+        if (data.access_token) saveTokens(data);
       } catch (e) {}
       window.history.replaceState({}, document.title, REDIRECT_URI);
     }
@@ -855,9 +999,12 @@
       return null;
     }
 
-    function setSpText(title, sub, imgUrl) {
+    function setSpDisplay({ status, playing, title, artist, imgUrl }) {
+      document.getElementById('sp-status-text').textContent = status;
+      document.getElementById('sp-dot').classList.toggle('paused', !playing);
       document.getElementById('sp-title').textContent = title;
-      document.getElementById('sp-sub').textContent = sub;
+      document.getElementById('sp-artist').textContent = artist || '';
+
       const art = document.getElementById('sp-art');
       if (imgUrl) {
         art.innerHTML = `<img src="${imgUrl}" alt="">`;
@@ -875,7 +1022,16 @@
       const token = await getValidAccessToken();
       if (!token) {
         updateSpUiConnected(false);
-        setSpText('Spotify 未連接', getClientId() ? '按右方「連接 Spotify」登入' : '按 ⚙️ 或「連接 Spotify」設定 Client ID');
+        spState.isPlaying = false;
+        spState.durationMs = 0;
+        tickSpotifyProgress();
+        setSpDisplay({
+          status: 'SPOTIFY 未連接',
+          playing: false,
+          title: '請按右方連接 Spotify',
+          artist: '',
+          imgUrl: ''
+        });
         return;
       }
 
@@ -887,8 +1043,16 @@
 
         if (res.status === 204) {
           spState.isPlaying = false;
+          spState.durationMs = 0;
           document.getElementById('btn-play').textContent = '▶';
-          setSpText('Spotify 待命中', '請先喺手機或電腦開啟 Spotify 播歌');
+          tickSpotifyProgress();
+          setSpDisplay({
+            status: 'SPOTIFY 待命中',
+            playing: false,
+            title: '未有播放中嘅曲目',
+            artist: '',
+            imgUrl: ''
+          });
           return;
         }
         if (res.status === 401) {
@@ -899,21 +1063,26 @@
 
         const data = await res.json();
         spState.isPlaying = Boolean(data.is_playing);
+        spState.progressMs = data.progress_ms || 0;
+        spState.durationMs = data.item?.duration_ms || 0;
+        spState.lastUpdateTs = Date.now();
+
         document.getElementById('btn-play').textContent = spState.isPlaying ? '⏸' : '▶';
 
-        if (data.device && typeof data.device.volume_percent === 'number') {
-          spState.volume = data.device.volume_percent;
-        }
-
         const item = data.item;
-        const devName = data.device?.name || 'Spotify';
+        const devName = data.device?.name ? `・${data.device.name}` : '';
         if (item) {
           const artists = (item.artists || []).map(a => a.name).join('、') || '';
           const img = item.album?.images?.[item.album.images.length - 1]?.url || item.album?.images?.[0]?.url || '';
-          setSpText(item.name || '未知曲目', `${artists} · ${devName}`, img);
-        } else {
-          setSpText('Spotify 已連線', devName);
+          setSpDisplay({
+            status: spState.isPlaying ? `SPOTIFY 正在播放${devName}` : `SPOTIFY 已暫停${devName}`,
+            playing: spState.isPlaying,
+            title: item.name || '未知曲目',
+            artist: artists,
+            imgUrl: img
+          });
         }
+        tickSpotifyProgress();
       } catch (e) {}
     }
 
@@ -939,16 +1108,8 @@
     });
     document.getElementById('btn-prev').addEventListener('click', () => sendSpCommand('POST', 'previous'));
     document.getElementById('btn-next').addEventListener('click', () => sendSpCommand('POST', 'next'));
-    document.getElementById('btn-vol-down').addEventListener('click', () => {
-      spState.volume = Math.max(0, spState.volume - 10);
-      sendSpCommand('PUT', `volume?volume_percent=${spState.volume}`);
-    });
-    document.getElementById('btn-vol-up').addEventListener('click', () => {
-      spState.volume = Math.min(100, spState.volume + 10);
-      sendSpCommand('PUT', `volume?volume_percent=${spState.volume}`);
-    });
 
-    // ===== 5. 設定與 iOS 15 同步彈窗 =====
+    // ===== 5. 設定與同步彈窗 =====
     const modal = document.getElementById('sp-modal');
     const inputRedirect = document.getElementById('input-redirect');
     const inputClientId = document.getElementById('input-client-id');
@@ -985,7 +1146,10 @@
     document.getElementById('btn-modal-logout').addEventListener('click', () => {
       ['sp_access_token','sp_refresh_token','sp_expires_at','sp_code_verifier'].forEach(k => localStorage.removeItem(k));
       updateSpUiConnected(false);
-      setSpText('Spotify 已登出', '可隨時重新連接');
+      spState.isPlaying = false;
+      spState.durationMs = 0;
+      tickSpotifyProgress();
+      setSpDisplay({ status: 'SPOTIFY 已登出', playing: false, title: '可隨時重新連接', artist: '', imgUrl: '' });
       modalStatus.textContent = '已清除本機 Spotify 授權。';
     });
 
@@ -1001,7 +1165,7 @@
       inputSync.focus();
       inputSync.select();
       try { document.execCommand('copy'); } catch (e) {}
-      modalStatus.textContent = '同步碼已產生（請全選複製，再到主畫面全螢幕 App 嘅 ⚙️ 貼上並按套用）。';
+      modalStatus.textContent = '同步碼已產生（請複製並貼去主畫面 App 按套用）。';
     });
 
     document.getElementById('btn-import-sync').addEventListener('click', async () => {
@@ -1012,7 +1176,7 @@
         localStorage.setItem('sp_refresh_token', parsed.r);
         localStorage.removeItem('sp_access_token');
         localStorage.setItem('sp_expires_at', '0');
-        modalStatus.textContent = '套用成功，正在同步播放狀態...';
+        modalStatus.textContent = '套用成功，正在同步...';
         await pollSpotify();
         closeModal();
       } catch (e) {
@@ -1029,7 +1193,7 @@
 
       await handleAuthCallback();
       await pollSpotify();
-      spState.pollTimer = setInterval(pollSpotify, 5000);
+      setInterval(pollSpotify, 5000);
     }
 
     init();
