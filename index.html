@@ -16,6 +16,8 @@
       --text-sub: #9aa3b2;
       --accent-uk: #86efac;
       --accent-hk: #7dd3fc;
+      --solar-gold: #fbbf24;
+      --sp-green: #1db954;
       --dim-opacity: 1;
     }
 
@@ -44,8 +46,8 @@
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 12px 14px 10px;
-      gap: 10px;
+      padding: 10px 14px 10px;
+      gap: 9px;
       opacity: var(--dim-opacity);
       transition: opacity 0.35s ease;
     }
@@ -62,10 +64,10 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 12px 15px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
     }
 
     .card-header {
@@ -111,7 +113,7 @@
 
     .weather-box {
       text-align: right;
-      line-height: 1.25;
+      line-height: 1.22;
     }
 
     .weather-main {
@@ -124,10 +126,18 @@
     }
 
     .weather-sub {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--text-sub);
       margin-top: 2px;
       white-space: nowrap;
+    }
+
+    /* 時鐘與日期升高並緊貼 */
+    .main-block {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .time-row {
@@ -135,56 +145,252 @@
       align-items: baseline;
       justify-content: center;
       font-variant-numeric: tabular-nums;
-      margin: 4px 0;
+      line-height: 1;
     }
 
     .time-hm {
-      font-size: clamp(54px, 10.8vw, 82px);
+      font-size: clamp(54px, 10.6vw, 80px);
       font-weight: 700;
       line-height: 1;
       letter-spacing: -2px;
     }
 
     .time-sec {
-      font-size: clamp(22px, 4vw, 32px);
+      font-size: clamp(22px, 3.8vw, 30px);
       font-weight: 500;
       opacity: 0.72;
-      margin-left: 6px;
+      margin-left: 5px;
     }
 
     .date-row {
       font-size: 19px;
       color: #e5e7eb;
       font-weight: 500;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       text-align: center;
+      margin-top: 4px;
     }
 
-    .footer {
-      height: 46px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    /* 農曆與二十四節氣（僅香港卡片） */
+    .lunar-block {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      width: 100%;
+      text-align: center;
+      line-height: 1.35;
     }
 
-    .lunar-text {
-      font-size: 18px;
+    .lunar-date {
+      font-size: 17px;
       font-weight: 600;
       color: #f3f4f6;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.4px;
     }
 
-    .meta-right {
+    .solar-term {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--solar-gold);
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+    }
+
+    /* 底部 Spotify 控制列 */
+    .spotify-bar {
+      height: 60px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 13px;
-      color: var(--text-sub);
+      justify-content: space-between;
+      gap: 10px;
       flex-shrink: 0;
+    }
+
+    .sp-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sp-art {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: #181a20;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sp-green);
+      font-size: 20px;
+      overflow: hidden;
+    }
+
+    .sp-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sp-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sp-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f5f7fa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sp-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .sp-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      background: #181b22;
+      color: #e5e7eb;
+      border: 1px solid #2a2e38;
+      border-radius: 10px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.94);
+      background: #252a35;
+    }
+
+    .btn-play {
+      background: var(--sp-green);
+      border-color: var(--sp-green);
+      color: #04130a;
+      min-width: 42px;
+      font-size: 16px;
+    }
+
+    .btn-play:active {
+      background: #189c46;
+    }
+
+    .btn-connect {
+      background: var(--sp-green);
+      border-color: var(--sp-green);
+      color: #04130a;
+      padding: 0 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .btn-subtle {
+      background: transparent;
+      border-color: #242832;
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Spotify 設定彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 14px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #14171f;
+      border: 1px solid #2c313d;
+      border-radius: 16px;
+      padding: 16px 18px;
+      color: #f3f4f6;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .modal h3 {
+      font-size: 17px;
+      margin-bottom: 10px;
+      color: var(--sp-green);
+    }
+
+    .modal-row {
+      margin-bottom: 10px;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .modal input {
+      width: 100%;
+      background: #0b0d12;
+      border: 1px solid #2d3340;
+      border-radius: 8px;
+      color: #fff;
+      padding: 8px 10px;
+      font-size: 13px;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .modal-hint {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      line-height: 1.4;
+      margin-top: 6px;
     }
 
     /* 直向畫面防走樣保護 */
@@ -193,14 +399,17 @@
         grid-template-columns: 1fr;
       }
       .time-hm {
-        font-size: 62px;
+        font-size: 60px;
+      }
+      .sp-vol {
+        display: none;
       }
     }
   </style>
 </head>
 <body>
   <div class="app" id="app">
-    <div class="clocks-grid">
+    <div class="clocks-grid" id="clocks-area">
       <!-- 牛津 -->
       <div class="card uk">
         <div class="card-header">
@@ -213,11 +422,13 @@
             <div class="weather-sub" id="uk-weather-sub">載入天氣中...</div>
           </div>
         </div>
-        <div class="time-row">
-          <span class="time-hm" id="uk-hm">--:--</span>
-          <span class="time-sec" id="uk-sec">--</span>
+        <div class="main-block">
+          <div class="time-row">
+            <span class="time-hm" id="uk-hm">--:--</span>
+            <span class="time-sec" id="uk-sec">--</span>
+          </div>
+          <div class="date-row" id="uk-date">----年--月--日</div>
         </div>
-        <div class="date-row" id="uk-date">----年--月--日</div>
       </div>
 
       <!-- 香港 -->
@@ -232,24 +443,86 @@
             <div class="weather-sub" id="hk-weather-sub">載入天氣中...</div>
           </div>
         </div>
-        <div class="time-row">
-          <span class="time-hm" id="hk-hm">--:--</span>
-          <span class="time-sec" id="hk-sec">--</span>
+        <div class="main-block">
+          <div class="time-row">
+            <span class="time-hm" id="hk-hm">--:--</span>
+            <span class="time-sec" id="hk-sec">--</span>
+          </div>
+          <div class="date-row" id="hk-date">----年--月--日</div>
+          <div class="lunar-block">
+            <div class="lunar-date" id="lunar-date">農曆載入中...</div>
+            <div class="solar-term" id="solar-term">節氣計算中...</div>
+          </div>
         </div>
-        <div class="date-row" id="hk-date">----年--月--日</div>
       </div>
     </div>
 
-    <div class="footer">
-      <div class="lunar-text" id="lunar-date">農曆載入中...</div>
-      <div class="meta-right">
-        <span id="time-diff">香港快 8 小時</span>
-        <span id="dim-label">亮度：標準</span>
+    <!-- 底部 Spotify 控制列 -->
+    <div class="spotify-bar" id="spotify-bar">
+      <div class="sp-left">
+        <div class="sp-art" id="sp-art">♪</div>
+        <div class="sp-meta">
+          <div class="sp-title" id="sp-title">Spotify 未連接</div>
+          <div class="sp-sub" id="sp-sub">點右方「連接 Spotify」設定 Client ID</div>
+        </div>
+      </div>
+
+      <div class="sp-controls">
+        <button class="btn btn-connect" id="btn-connect" type="button">連接 Spotify</button>
+
+        <div class="sp-controls hidden" id="sp-active-btns">
+          <button class="btn" id="btn-prev" type="button" title="上一首">⏮</button>
+          <button class="btn btn-play" id="btn-play" type="button" title="播放/暫停">▶</button>
+          <button class="btn" id="btn-next" type="button" title="下一首">⏭</button>
+          <button class="btn btn-subtle sp-vol" id="btn-vol-down" type="button" title="細聲">−</button>
+          <button class="btn btn-subtle sp-vol" id="btn-vol-up" type="button" title="大聲">+</button>
+        </div>
+
+        <button class="btn btn-subtle" id="btn-dim" type="button" title="切換亮度">☀️</button>
+        <button class="btn btn-subtle" id="btn-sp-settings" type="button" title="Spotify 設定">⚙️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spotify 設定 / iOS 15 授權同步視窗 -->
+  <div class="modal-backdrop hidden" id="sp-modal">
+    <div class="modal" id="sp-modal-box">
+      <h3>Spotify 連接設定（PKCE）</h3>
+
+      <div class="modal-row">
+        <label>Redirect URI（請原封不動填入 Spotify Developer Dashboard）</label>
+        <input type="text" id="input-redirect" readonly>
+      </div>
+
+      <div class="modal-row">
+        <label>Spotify Client ID（32位英數字）</label>
+        <input type="text" id="input-client-id" placeholder="貼上你喺 Spotify Dashboard 拎到嘅 Client ID">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-connect" id="btn-modal-login" type="button">儲存並登入 Spotify</button>
+        <button class="btn btn-subtle" id="btn-modal-logout" type="button">清除授權</button>
+        <button class="btn btn-subtle" id="btn-modal-close" type="button">關閉</button>
+      </div>
+
+      <div class="modal-row" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #262b36;">
+        <label>iPhone 7 主畫面全螢幕同步碼（如喺主畫面登入跳出 Safari 時使用）</label>
+        <input type="text" id="input-sync-code" placeholder="喺 Safari 登入後按「匯出同步碼」，再貼入主畫面 App 按「套用」">
+        <div class="modal-actions">
+          <button class="btn btn-subtle" id="btn-export-sync" type="button">匯出同步碼</button>
+          <button class="btn btn-subtle" id="btn-import-sync" type="button">套用同步碼</button>
+        </div>
+        <div class="modal-hint" id="modal-status"></div>
       </div>
     </div>
   </div>
 
   <script>
+    // 如想直接寫死 Client ID，可貼喺下面單引號入面（留空則由介面輸入）
+    const DEFAULT_SPOTIFY_CLIENT_ID = '';
+    const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+    // ===== 1. 時間、農曆、二十四節氣 =====
     const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
     const BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
     const ZODIACS = ['鼠','牛','虎','兔','龍','蛇','馬','羊','猴','雞','狗','豬'];
@@ -259,6 +532,57 @@
       '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
       '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'
     ];
+    const SOLAR_TERMS = [
+      '春分','清明','穀雨','立夏','小滿','芒種',
+      '夏至','小暑','大暑','立秋','處暑','白露',
+      '秋分','寒露','霜降','立冬','小雪','大雪',
+      '冬至','小寒','大寒','立春','雨水','驚蟄'
+    ];
+
+    function sunApparentLongitude(utcMs) {
+      const jd = utcMs / 86400000 + 2440587.5;
+      const T = (jd - 2451545.0) / 36525.0;
+      const L0 = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360;
+      const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) % 360;
+      const Mr = M * Math.PI / 180;
+      const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mr)
+              + (0.019993 - 0.000101 * T) * Math.sin(2 * Mr)
+              + 0.000289 * Math.sin(3 * Mr);
+      const theta = L0 + C;
+      const omega = 125.04 - 1934.136 * T;
+      const lambda = theta - 0.00569 - 0.00478 * Math.sin(omega * Math.PI / 180);
+      return ((lambda % 360) + 360) % 360;
+    }
+
+    function getSolarTermHK(now) {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Hong_Kong',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(now);
+      const y = parseInt(parts.find(p => p.type === 'year').value, 10);
+      const m = parseInt(parts.find(p => p.type === 'month').value, 10);
+      const d = parseInt(parts.find(p => p.type === 'day').value, 10);
+
+      const hkStartUtc = Date.UTC(y, m - 1, d, 0, 0, 0) - 8 * 3600000;
+      const idxStart = Math.floor(sunApparentLongitude(hkStartUtc) / 15);
+      const idxEnd = Math.floor(sunApparentLongitude(hkStartUtc + 86400000) / 15);
+
+      if (idxStart !== idxEnd) {
+        return `今日節氣：${SOLAR_TERMS[idxEnd]}`;
+      }
+
+      const currentTerm = SOLAR_TERMS[idxStart];
+      for (let offset = 1; offset <= 20; offset++) {
+        const s1 = Math.floor(sunApparentLongitude(hkStartUtc + offset * 86400000) / 15);
+        const s2 = Math.floor(sunApparentLongitude(hkStartUtc + (offset + 1) * 86400000) / 15);
+        if (s1 !== s2) {
+          return `節氣：${currentTerm} · 距${SOLAR_TERMS[s2]} ${offset} 日`;
+        }
+      }
+      return `節氣：${currentTerm}`;
+    }
 
     function formatCityTime(date, tz) {
       const parts = new Intl.DateTimeFormat('en-GB', {
@@ -330,26 +654,30 @@
       return Math.round((local - utc) / 60000);
     }
 
+    let lastSolarDayKey = '';
     function updateClocks() {
       const now = new Date();
       const uk = formatCityTime(now, 'Europe/London');
       const hk = formatCityTime(now, 'Asia/Hong_Kong');
+      const diffHours = Math.round((getOffsetMinutes(now, 'Asia/Hong_Kong') - getOffsetMinutes(now, 'Europe/London')) / 60);
 
       document.getElementById('uk-hm').textContent = uk.hm;
       document.getElementById('uk-sec').textContent = uk.sec;
       document.getElementById('uk-date').textContent = uk.dateStr;
-      document.getElementById('uk-tz').textContent = uk.tzName;
+      document.getElementById('uk-tz').textContent = `${uk.tzName} · -${diffHours}h`;
 
       document.getElementById('hk-hm').textContent = hk.hm;
       document.getElementById('hk-sec').textContent = hk.sec;
       document.getElementById('hk-date').textContent = hk.dateStr;
 
-      document.getElementById('lunar-date').textContent = formatLunarHK(now);
-
-      const diffHours = Math.round((getOffsetMinutes(now, 'Asia/Hong_Kong') - getOffsetMinutes(now, 'Europe/London')) / 60);
-      document.getElementById('time-diff').textContent = `香港快 ${diffHours} 小時`;
+      if (hk.dateStr !== lastSolarDayKey) {
+        lastSolarDayKey = hk.dateStr;
+        document.getElementById('lunar-date').textContent = formatLunarHK(now);
+        document.getElementById('solar-term').textContent = getSolarTermHK(now);
+      }
     }
 
+    // ===== 2. 天氣（Open-Meteo） =====
     function mapWeatherCode(code) {
       if (code === 0) return { icon: '☀️', text: '晴朗' };
       if (code <= 2) return { icon: '🌤️', text: '少雲' };
@@ -379,34 +707,332 @@
 
         document.getElementById(`${prefix}-weather-main`).textContent = `${w.icon} ${temp}°C`;
         document.getElementById(`${prefix}-weather-sub`).textContent = `${w.text} · ${tMin}°/${tMax}° · 濕度 ${hum}%`;
-      } catch (err) {
-        // 斷網時保留上次顯示結果，唔會變空白
-      }
+      } catch (err) {}
     }
 
     function updateAllWeather() {
-      fetchWeather(51.7520, -1.2577, 'uk');  // 牛津
-      fetchWeather(22.3193, 114.1694, 'hk'); // 香港
+      fetchWeather(51.7520, -1.2577, 'uk');
+      fetchWeather(22.3193, 114.1694, 'hk');
     }
 
-    // 輕觸螢幕切換亮度（標準 -> 微暗 -> 極暗）
+    // ===== 3. 亮度切換 =====
     const dimLevels = [
-      { opacity: '1', label: '亮度：標準' },
-      { opacity: '0.55', label: '亮度：微暗' },
-      { opacity: '0.25', label: '亮度：極暗' }
+      { opacity: '1', icon: '☀️' },
+      { opacity: '0.55', icon: '🌗' },
+      { opacity: '0.25', icon: '🌙' }
     ];
     let dimIdx = 0;
 
-    document.body.addEventListener('click', () => {
+    function cycleDim() {
       dimIdx = (dimIdx + 1) % dimLevels.length;
       document.documentElement.style.setProperty('--dim-opacity', dimLevels[dimIdx].opacity);
-      document.getElementById('dim-label').textContent = dimLevels[dimIdx].label;
+      document.getElementById('btn-dim').textContent = dimLevels[dimIdx].icon;
+    }
+
+    document.getElementById('clocks-area').addEventListener('click', cycleDim);
+    document.getElementById('btn-dim').addEventListener('click', (e) => {
+      e.stopPropagation();
+      cycleDim();
     });
 
-    updateClocks();
-    updateAllWeather();
-    setInterval(updateClocks, 1000);
-    setInterval(updateAllWeather, 15 * 60 * 1000);
+    // ===== 4. Spotify Web API (PKCE 自動續期) =====
+    const SP_SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
+    let spState = {
+      isPlaying: false,
+      volume: 50,
+      pollTimer: null
+    };
+
+    function getClientId() {
+      return (localStorage.getItem('sp_client_id') || DEFAULT_SPOTIFY_CLIENT_ID || '').trim();
+    }
+
+    function randomString(len) {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, x => chars[x % chars.length]).join('');
+    }
+
+    async function sha256Base64Url(str) {
+      const data = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      const bytes = new Uint8Array(digest);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function startSpotifyLogin() {
+      const clientId = getClientId();
+      if (!clientId) {
+        openModal('請先輸入 Spotify Client ID');
+        return;
+      }
+      const verifier = randomString(64);
+      const challenge = await sha256Base64Url(verifier);
+      localStorage.setItem('sp_code_verifier', verifier);
+
+      const params = new URLSearchParams({
+        client_id: clientId,
+        response_type: 'code',
+        redirect_uri: REDIRECT_URI,
+        scope: SP_SCOPES,
+        code_challenge_method: 'S256',
+        code_challenge: challenge
+      });
+      window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+    }
+
+    async function handleAuthCallback() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const error = params.get('error');
+      if (error) {
+        window.history.replaceState({}, document.title, REDIRECT_URI);
+        setSpText('Spotify 授權已取消', '按「連接 Spotify」重試');
+        return;
+      }
+      if (!code) return;
+
+      const clientId = getClientId();
+      const verifier = localStorage.getItem('sp_code_verifier');
+      if (!clientId || !verifier) return;
+
+      try {
+        const res = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            client_id: clientId,
+            grant_type: 'authorization_code',
+            code,
+            redirect_uri: REDIRECT_URI,
+            code_verifier: verifier
+          })
+        });
+        const data = await res.json();
+        if (data.access_token) {
+          saveTokens(data);
+        }
+      } catch (e) {}
+      window.history.replaceState({}, document.title, REDIRECT_URI);
+    }
+
+    function saveTokens(data) {
+      localStorage.setItem('sp_access_token', data.access_token);
+      if (data.refresh_token) localStorage.setItem('sp_refresh_token', data.refresh_token);
+      const exp = Date.now() + (data.expires_in || 3600) * 1000;
+      localStorage.setItem('sp_expires_at', String(exp));
+    }
+
+    async function getValidAccessToken() {
+      const token = localStorage.getItem('sp_access_token');
+      const refresh = localStorage.getItem('sp_refresh_token');
+      const exp = parseInt(localStorage.getItem('sp_expires_at') || '0', 10);
+      const clientId = getClientId();
+
+      if (token && Date.now() < exp - 120000) return token;
+      if (!refresh || !clientId) return null;
+
+      try {
+        const res = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            client_id: clientId,
+            grant_type: 'refresh_token',
+            refresh_token: refresh
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data.access_token) {
+          saveTokens(data);
+          return data.access_token;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function setSpText(title, sub, imgUrl) {
+      document.getElementById('sp-title').textContent = title;
+      document.getElementById('sp-sub').textContent = sub;
+      const art = document.getElementById('sp-art');
+      if (imgUrl) {
+        art.innerHTML = `<img src="${imgUrl}" alt="">`;
+      } else {
+        art.textContent = '♪';
+      }
+    }
+
+    function updateSpUiConnected(connected) {
+      document.getElementById('btn-connect').classList.toggle('hidden', connected);
+      document.getElementById('sp-active-btns').classList.toggle('hidden', !connected);
+    }
+
+    async function pollSpotify() {
+      const token = await getValidAccessToken();
+      if (!token) {
+        updateSpUiConnected(false);
+        setSpText('Spotify 未連接', getClientId() ? '按右方「連接 Spotify」登入' : '按 ⚙️ 或「連接 Spotify」設定 Client ID');
+        return;
+      }
+
+      updateSpUiConnected(true);
+      try {
+        const res = await fetch('https://api.spotify.com/v1/me/player', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (res.status === 204) {
+          spState.isPlaying = false;
+          document.getElementById('btn-play').textContent = '▶';
+          setSpText('Spotify 待命中', '請先喺手機或電腦開啟 Spotify 播歌');
+          return;
+        }
+        if (res.status === 401) {
+          localStorage.removeItem('sp_access_token');
+          return;
+        }
+        if (!res.ok) return;
+
+        const data = await res.json();
+        spState.isPlaying = Boolean(data.is_playing);
+        document.getElementById('btn-play').textContent = spState.isPlaying ? '⏸' : '▶';
+
+        if (data.device && typeof data.device.volume_percent === 'number') {
+          spState.volume = data.device.volume_percent;
+        }
+
+        const item = data.item;
+        const devName = data.device?.name || 'Spotify';
+        if (item) {
+          const artists = (item.artists || []).map(a => a.name).join('、') || '';
+          const img = item.album?.images?.[item.album.images.length - 1]?.url || item.album?.images?.[0]?.url || '';
+          setSpText(item.name || '未知曲目', `${artists} · ${devName}`, img);
+        } else {
+          setSpText('Spotify 已連線', devName);
+        }
+      } catch (e) {}
+    }
+
+    async function sendSpCommand(method, endpoint) {
+      const token = await getValidAccessToken();
+      if (!token) return;
+      try {
+        await fetch(`https://api.spotify.com/v1/me/player/${endpoint}`, {
+          method,
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setTimeout(pollSpotify, 450);
+      } catch (e) {}
+    }
+
+    document.getElementById('btn-connect').addEventListener('click', () => {
+      if (!getClientId()) openModal('請貼上 Client ID 並按「儲存並登入」');
+      else startSpotifyLogin();
+    });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      sendSpCommand('PUT', spState.isPlaying ? 'pause' : 'play');
+    });
+    document.getElementById('btn-prev').addEventListener('click', () => sendSpCommand('POST', 'previous'));
+    document.getElementById('btn-next').addEventListener('click', () => sendSpCommand('POST', 'next'));
+    document.getElementById('btn-vol-down').addEventListener('click', () => {
+      spState.volume = Math.max(0, spState.volume - 10);
+      sendSpCommand('PUT', `volume?volume_percent=${spState.volume}`);
+    });
+    document.getElementById('btn-vol-up').addEventListener('click', () => {
+      spState.volume = Math.min(100, spState.volume + 10);
+      sendSpCommand('PUT', `volume?volume_percent=${spState.volume}`);
+    });
+
+    // ===== 5. 設定與 iOS 15 同步彈窗 =====
+    const modal = document.getElementById('sp-modal');
+    const inputRedirect = document.getElementById('input-redirect');
+    const inputClientId = document.getElementById('input-client-id');
+    const inputSync = document.getElementById('input-sync-code');
+    const modalStatus = document.getElementById('modal-status');
+
+    function openModal(msg = '') {
+      inputRedirect.value = REDIRECT_URI;
+      inputClientId.value = getClientId();
+      modalStatus.textContent = msg;
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+    }
+
+    document.getElementById('btn-sp-settings').addEventListener('click', () => openModal());
+    document.getElementById('btn-modal-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.getElementById('btn-modal-login').addEventListener('click', () => {
+      const cid = inputClientId.value.trim();
+      if (!cid) {
+        modalStatus.textContent = '請先貼上 32 位 Spotify Client ID';
+        return;
+      }
+      localStorage.setItem('sp_client_id', cid);
+      startSpotifyLogin();
+    });
+
+    document.getElementById('btn-modal-logout').addEventListener('click', () => {
+      ['sp_access_token','sp_refresh_token','sp_expires_at','sp_code_verifier'].forEach(k => localStorage.removeItem(k));
+      updateSpUiConnected(false);
+      setSpText('Spotify 已登出', '可隨時重新連接');
+      modalStatus.textContent = '已清除本機 Spotify 授權。';
+    });
+
+    document.getElementById('btn-export-sync').addEventListener('click', () => {
+      const cid = getClientId();
+      const rt = localStorage.getItem('sp_refresh_token');
+      if (!cid || !rt) {
+        modalStatus.textContent = '請先喺 Safari 完成登入，先可以匯出同步碼。';
+        return;
+      }
+      const code = btoa(JSON.stringify({ c: cid, r: rt }));
+      inputSync.value = code;
+      inputSync.focus();
+      inputSync.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      modalStatus.textContent = '同步碼已產生（請全選複製，再到主畫面全螢幕 App 嘅 ⚙️ 貼上並按套用）。';
+    });
+
+    document.getElementById('btn-import-sync').addEventListener('click', async () => {
+      try {
+        const parsed = JSON.parse(atob(inputSync.value.trim()));
+        if (!parsed.c || !parsed.r) throw new Error('bad');
+        localStorage.setItem('sp_client_id', parsed.c);
+        localStorage.setItem('sp_refresh_token', parsed.r);
+        localStorage.removeItem('sp_access_token');
+        localStorage.setItem('sp_expires_at', '0');
+        modalStatus.textContent = '套用成功，正在同步播放狀態...';
+        await pollSpotify();
+        closeModal();
+      } catch (e) {
+        modalStatus.textContent = '同步碼格式唔啱，請確認已完整複製。';
+      }
+    });
+
+    // ===== 啟動 =====
+    async function init() {
+      updateClocks();
+      updateAllWeather();
+      setInterval(updateClocks, 1000);
+      setInterval(updateAllWeather, 15 * 60 * 1000);
+
+      await handleAuthCallback();
+      await pollSpotify();
+      spState.pollTimer = setInterval(pollSpotify, 5000);
+    }
+
+    init();
   </script>
 </body>
 </html>
