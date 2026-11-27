@@ -9,86 +9,242 @@
 <meta name="apple-mobile-web-app-title" content="兩地時鐘">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Noto+Sans+HK:wght@300;400;500&display=swap">
 <style>
-:root{--bg:#0C0E11;--panel:#15181D;--text:#F2F0EA;--muted:#9AA0A8;--line:#262B32;--amber:#E8B54A;--green:#A8E6B0;--blue:#9CCBFF;--spotify:#1ED760}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans HK','PingFang HK','Inter',sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
-.app{height:100%;display:flex;flex-direction:column;gap:10px;padding:16px 22px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
-.cities{display:flex;flex:1;min-height:0}
-.city{flex:1;display:flex;flex-direction:column;gap:2px;padding-left:26px;min-width:0}
-.city.oxford{color:var(--green)}.city.hk{color:var(--blue)}
-.divider{width:1px;background:var(--line);margin:4px 20px}
+:root{
+  --bg:#0C0E11;
+  --panel:#15181D;
+  --text:#F2F0EA;
+  --muted:#9AA0A8;
+  --line:#262B32;
+  --amber:#E8B54A;
+  --green:#A8E6B0;
+  --blue:#9CCBFF;
+  --spotify:#1ED760;
+  --dim:1;
+}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{
+  height:100%;margin:0;background:var(--bg);color:var(--text);
+  font-family:'Noto Sans HK','PingFang HK','Inter',sans-serif;
+  -webkit-text-size-adjust:100%;overflow:hidden;touch-action:manipulation;
+}
+.app{
+  height:100%;display:flex;flex-direction:column;gap:9px;
+  padding:14px 20px;
+  padding-top:max(14px,env(safe-area-inset-top));
+  padding-bottom:max(14px,env(safe-area-inset-bottom));
+  padding-left:max(20px,env(safe-area-inset-left));
+  padding-right:max(20px,env(safe-area-inset-right));
+  opacity:var(--dim);transition:opacity .3s ease;
+}
+
+/* 上半部：左牛津、右香港，分兩個 Column 各自視覺置中 */
+.cities{display:flex;flex:1;min-height:0;align-items:stretch}
+.city{
+  flex:1;min-width:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 6px;
+}
+.city-inner{
+  display:flex;flex-direction:column;align-items:flex-start;
+  gap:2px;max-width:100%;
+}
+.city.oxford{color:var(--green)}
+.city.hk{color:var(--blue)}
+.divider{width:1px;background:var(--line);margin:8px 14px;flex:none}
+
 .name{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:500;white-space:nowrap}
 .name small{font-size:11px;color:var(--muted);font-weight:400}
-.time{font-family:'Inter',sans-serif;font-weight:300;font-size:min(11.7vw,20.8vh);line-height:1.02;letter-spacing:-2px;font-variant-numeric:tabular-nums}
-.date{font-size:13px;color:var(--muted)}
+
+.time{
+  display:inline-flex;align-items:baseline;white-space:nowrap;
+  font-family:'Inter',sans-serif;font-weight:300;
+  font-size:min(10.8vw,19.8vh);line-height:1.02;letter-spacing:-2px;
+  font-variant-numeric:tabular-nums;
+}
+.time .sec{
+  font-size:.38em;font-weight:300;opacity:.72;
+  margin-left:5px;letter-spacing:0;
+}
+.date{font-size:13.5px;color:var(--muted);margin-top:3px}
+
 .wx{display:flex;align-items:center;gap:12px;margin-top:12px}
 .wx svg{width:44px;height:44px;flex:none}
 .temp{font-family:'Inter',sans-serif;font-size:30px;font-weight:400;line-height:1}
-.cond{font-size:12px;color:var(--muted);margin-top:4px}
-.bar{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:12px;padding:0 16px;height:50px;flex:none;gap:10px}
+.cond{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap}
+
+/* 中間：農曆及二十四節氣列 */
+.bar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--panel);border-radius:12px;
+  padding:0 16px;height:48px;flex:none;gap:10px;
+}
 .bar .k{font-size:11px;color:var(--muted);margin-right:10px}
-.lunar{font-size:18px;font-weight:500;color:var(--amber);white-space:nowrap}
-.term{font-size:15px;white-space:nowrap}
-.music{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:12px;padding:0 16px 0 10px;height:62px;flex:none}
-.art{width:44px;height:44px;border-radius:8px;background:#2A2F36;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.art img{width:100%;height:100%;display:block}
+.lunar{font-size:17.5px;font-weight:500;color:var(--amber);white-space:nowrap}
+.term{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 底部：Spotify 播放列（保留 PDF 結構＋控制掣＋低調設定鈕） */
+.music{
+  display:flex;align-items:center;gap:10px;
+  background:var(--panel);border-radius:12px;
+  padding:0 10px 0 10px;height:60px;flex:none;
+}
+.art{
+  width:42px;height:42px;border-radius:8px;background:#2A2F36;
+  flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
 .meta{flex:1;min-width:0}
-.src{font-size:11px;color:var(--spotify);font-weight:500;letter-spacing:.5px}
-.song{font-size:15px;font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.src{font-size:10.5px;color:var(--spotify);font-weight:500;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song{font-size:14.5px;font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .song span{color:var(--muted);font-weight:400}
-.prog{width:150px;flex:none}
-.track{height:3px;border-radius:2px;background:#2F353D}
-.fill{height:3px;border-radius:2px;background:var(--spotify);width:0}
-.pt{display:flex;justify-content:space-between;font-family:'Inter',sans-serif;font-size:10px;color:var(--muted);margin-top:5px}
-button.connect{font:inherit;font-size:13px;color:#0C0E11;background:var(--spotify);border:0;border-radius:18px;padding:0 16px;height:36px}
+
+.sp-btns{display:flex;align-items:center;gap:5px;flex:none}
+.icon-btn{
+  background:#22272F;color:var(--text);border:0;border-radius:50%;
+  width:29px;height:29px;font-size:12px;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.icon-btn:active{transform:scale(.93);background:#2F3641}
+.icon-btn.play{background:var(--spotify);color:#0C0E11;width:33px;height:33px;font-size:13px}
+.icon-btn.ghost{background:transparent;color:var(--muted);opacity:.55;font-size:14px;width:24px;height:28px}
+.icon-btn.ghost:active{opacity:1}
+
+.prog{width:116px;flex:none}
+.track{height:3px;border-radius:2px;background:#2F353D;overflow:hidden}
+.fill{height:3px;border-radius:2px;background:var(--spotify);width:0;transition:width .4s linear}
+.pt{display:flex;justify-content:space-between;font-family:'Inter',sans-serif;font-size:10px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
+
+button.connect{
+  font:inherit;font-size:12.5px;font-weight:500;color:#0C0E11;
+  background:var(--spotify);border:0;border-radius:18px;
+  padding:0 14px;height:33px;cursor:pointer;flex:none;
+}
+.hidden{display:none!important}
+
+/* Spotify Client ID / 登入彈窗 */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;z-index:99;padding:14px}
+.modal{width:100%;max-width:460px;max-height:92vh;overflow-y:auto;background:#161A20;border:1px solid #2A303A;border-radius:14px;padding:16px 18px;color:var(--text);-webkit-user-select:text;user-select:text}
+.modal h3{margin:0 0 10px;font-size:16px;color:var(--spotify)}
+.m-row{margin-bottom:10px}
+.m-row label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.m-row input{width:100%;background:#0C0E11;border:1px solid #2B313B;border-radius:8px;color:var(--text);padding:8px 10px;font-size:13px;-webkit-user-select:text;user-select:text}
+.m-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.m-btn{font:inherit;font-size:13px;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;background:#262C35;color:var(--text)}
+.m-btn.primary{background:var(--spotify);color:#0C0E11;font-weight:600}
+.m-hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+
 @media (orientation:portrait){
- .cities{flex-direction:column;justify-content:space-around}
- .divider{width:auto;height:1px;margin:0 0}
- .city{padding-left:6px}
- .time{font-size:22vw}
- .wx{margin-top:6px}
- .bar{flex-direction:column;align-items:flex-start;height:auto;padding:10px 16px;gap:2px}
- .prog{width:90px}
+  .cities{flex-direction:column;justify-content:space-around}
+  .divider{width:auto;height:1px;margin:0}
+  .time{font-size:18vw}
+  .wx{margin-top:6px}
+  .bar{flex-direction:column;align-items:flex-start;height:auto;padding:10px 16px;gap:2px}
+  .prog{display:none}
 }
 </style>
 </head>
 <body>
-<div class="app">
- <div class="cities">
-  <div class="city oxford" id="c0">
-   <div class="name">牛津 Oxford<small>GMT · UTC+0</small></div>
-   <div class="time" data-r="time">--:--</div>
-   <div class="date" data-r="date">&nbsp;</div>
-   <div class="wx"><span data-r="icon"></span><div><div class="temp" data-r="temp">--°</div><div class="cond" data-r="cond">載入天氣中…</div></div></div>
-  </div>
-  <div class="divider"></div>
-  <div class="city hk" id="c1">
-   <div class="name">香港 Hong Kong<small>HKT · UTC+8</small></div>
-   <div class="time" data-r="time">--:--</div>
-   <div class="date" data-r="date">&nbsp;</div>
-   <div class="wx"><span data-r="icon"></span><div><div class="temp" data-r="temp">--°</div><div class="cond" data-r="cond">載入天氣中…</div></div></div>
-  </div>
- </div>
+<div class="app" id="app">
+  <div class="cities" id="dim-area-1">
+    <!-- 左：牛津（淺綠） -->
+    <div class="city oxford" id="c0">
+      <div class="city-inner">
+        <div class="name">牛津 Oxford<small id="uk-tz">GMT · UTC+0</small></div>
+        <div class="time"><span data-r="hm">--:--</span><span class="sec" data-r="sec">--</span></div>
+        <div class="date" data-r="date">&nbsp;</div>
+        <div class="wx">
+          <span data-r="icon"></span>
+          <div>
+            <div class="temp" data-r="temp">--°</div>
+            <div class="cond" data-r="cond">載入天氣中…</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
- <div class="bar">
-  <div><span class="k">農曆</span><span class="lunar" id="lunar">--</span></div>
-  <div><span class="k">節氣</span><span class="term" id="term">--</span></div>
- </div>
+    <div class="divider"></div>
 
- <div class="music">
-  <div class="art" id="art"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1ED760" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
-  <div class="meta"><div class="src">SPOTIFY</div><div class="song" id="song">未有播放</div></div>
-  <button class="connect" id="connect" style="display:none">連接 Spotify</button>
-  <div class="prog" id="prog"><div class="track"><div class="fill" id="fill"></div></div><div class="pt"><span id="pos">0:00</span><span id="dur">0:00</span></div></div>
- </div>
+    <!-- 右：香港（淺藍） -->
+    <div class="city hk" id="c1">
+      <div class="city-inner">
+        <div class="name">香港 Hong Kong<small>HKT · UTC+8</small></div>
+        <div class="time"><span data-r="hm">--:--</span><span class="sec" data-r="sec">--</span></div>
+        <div class="date" data-r="date">&nbsp;</div>
+        <div class="wx">
+          <span data-r="icon"></span>
+          <div>
+            <div class="temp" data-r="temp">--°</div>
+            <div class="cond" data-r="cond">載入天氣中…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 中間：農曆及節氣 -->
+  <div class="bar" id="dim-area-2">
+    <div><span class="k">農曆</span><span class="lunar" id="lunar">--</span></div>
+    <div><span class="k">節氣</span><span class="term" id="term">--</span></div>
+  </div>
+
+  <!-- 底部：Spotify -->
+  <div class="music">
+    <div class="art" id="art"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1ED760" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+    <div class="meta">
+      <div class="src" id="sp-src">SPOTIFY</div>
+      <div class="song" id="song">未有播放</div>
+    </div>
+    <button class="connect hidden" id="connect" type="button">連接 Spotify</button>
+    <div class="sp-btns hidden" id="sp-btns">
+      <button class="icon-btn" id="btn-prev" type="button" title="上一首">⏮</button>
+      <button class="icon-btn play" id="btn-play" type="button" title="播放/暫停">▶</button>
+      <button class="icon-btn" id="btn-next" type="button" title="下一首">⏭</button>
+    </div>
+    <div class="prog hidden" id="prog">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="pt"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+    </div>
+    <button class="icon-btn ghost" id="btn-settings" type="button" title="Spotify 設定">⚙️</button>
+  </div>
 </div>
 
+<!-- Spotify 設定與同步視窗 -->
+<div class="modal-bg hidden" id="sp-modal">
+  <div class="modal">
+    <h3>Spotify 設定與登入</h3>
+    <div class="m-row">
+      <label>Redirect URI（請確認已加入 Spotify Developer Dashboard）</label>
+      <input type="text" id="in-redirect" readonly>
+    </div>
+    <div class="m-row">
+      <label>Spotify Client ID（32位英數字）</label>
+      <input type="text" id="in-cid" placeholder="貼上 32 位 Client ID">
+    </div>
+    <div class="m-acts">
+      <button class="m-btn primary" id="m-login" type="button">儲存並登入 Spotify</button>
+      <button class="m-btn" id="m-logout" type="button">清除授權</button>
+      <button class="m-btn" id="m-close" type="button">關閉</button>
+    </div>
+    <div class="m-row" style="margin-top:12px;padding-top:10px;border-top:1px solid #262B32">
+      <label>iPhone 7 主畫面全螢幕同步碼</label>
+      <input type="text" id="in-sync" placeholder="喺 Safari 匯出同步碼後，貼入主畫面 App 按套用">
+      <div class="m-acts">
+        <button class="m-btn" id="m-export" type="button">匯出同步碼</button>
+        <button class="m-btn" id="m-import" type="button">套用同步碼</button>
+      </div>
+      <div class="m-hint" id="m-hint"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 開源天文農曆及二十四節氣數據庫（兼容 iOS 15 Safari） -->
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"></script>
 <script>
 /* ===== 設定 ===== */
-var SPOTIFY_CLIENT_ID = '';   // 貼上你喺 developer.spotify.com 建立嘅 Client ID
+var DEFAULT_SPOTIFY_CLIENT_ID = '';
 var CITIES = [
-  { tz: 'Europe/London', lat: 51.752, lon: -1.258 },   // 牛津（左）
-  { tz: 'Asia/Hong_Kong', lat: 22.319, lon: 114.169 }  // 香港（右）
+  { tz: 'Europe/London', lat: 51.752, lon: -1.258 },
+  { tz: 'Asia/Hong_Kong', lat: 22.319, lon: 114.169 }
 ];
 var LUNAR_TZ = 'Asia/Hong_Kong';
 
@@ -101,90 +257,172 @@ function parts(date, tz, opts){
   return o;
 }
 function pad(n){return n<10?'0'+n:''+n;}
-function mmss(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+pad(s%60);}
+function mmss(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+pad(s%60);}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k); if(v===null)localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){return null;}}
 
-/* ===== 時間 ===== */
+/* ===== 三級光暗（輕觸上半部靜默切換，無任何畫面顯示）===== */
+var DIM_LEVELS = ['1', '0.55', '0.22'];
+var dimIdx = 0;
+function cycleDim(){
+  dimIdx = (dimIdx + 1) % DIM_LEVELS.length;
+  document.documentElement.style.setProperty('--dim', DIM_LEVELS[dimIdx]);
+}
+$('dim-area-1').addEventListener('click', cycleDim);
+$('dim-area-2').addEventListener('click', cycleDim);
+
+/* ===== 時間（含細字秒數＋自動 GMT/BST）===== */
 var WEEK = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+function offsetHours(date, tz){
+  var utc = new Date(date.toLocaleString('en-US',{timeZone:'UTC'}));
+  var loc = new Date(date.toLocaleString('en-US',{timeZone:tz}));
+  return Math.round((loc - utc) / 3600000);
+}
 function tickClocks(){
   var now = new Date();
   CITIES.forEach(function(c,i){
     var el = $('c'+i);
-    var p = parts(now, c.tz, {hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short',month:'numeric',day:'numeric'});
+    var p = parts(now, c.tz, {
+      hour:'2-digit',minute:'2-digit',second:'2-digit',
+      hour12:false,weekday:'short',month:'numeric',day:'numeric',timeZoneName:'short'
+    });
     var h = p.hour === '24' ? '00' : p.hour;
-    q(el,'time').textContent = h+':'+p.minute;
+    q(el,'hm').textContent = h + ':' + p.minute;
+    q(el,'sec').textContent = p.second;
     var wd = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[p.weekday];
     q(el,'date').textContent = parseInt(p.month,10)+'月'+parseInt(p.day,10)+'日 · '+WEEK[wd];
+    if(i === 0){
+      var off = offsetHours(now, c.tz);
+      $('uk-tz').textContent = (p.timeZoneName||'GMT') + ' · UTC' + (off>=0?'+'+off:off);
+    }
   });
 }
 
-/* ===== 農曆 ===== */
+/* ===== 農曆與二十四節氣（優先 lunar-javascript，離線自動切換備援）===== */
+function toTrad(s){
+  return String(s || '')
+    .replace(/闰/g,'閏').replace(/腊/g,'臘')
+    .replace(/惊蛰/g,'驚蟄').replace(/谷雨/g,'穀雨')
+    .replace(/小满/g,'小滿').replace(/芒种/g,'芒種')
+    .replace(/处暑/g,'處暑');
+}
+
+/* 備援計算（離線未能載入 CDN 時啟用） */
 var STEMS='甲乙丙丁戊己庚辛壬癸', BRANCHES='子丑寅卯辰巳午未申酉戌亥';
 var NUM='零一二三四五六七八九十', LUNAR_DAY_PREFIX=['初','十','廿','三'];
+var CN_MONTH_MAP={'正':1,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'十一':11,'冬':11,'十二':12,'臘':12,'腊':12};
+var SOLAR_TERMS=['春分','清明','穀雨','立夏','小滿','芒種','夏至','小暑','大暑','立秋','處暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒','大寒','立春','雨水','驚蟄'];
+
 function cnDay(n){
   if(n===10)return '初十'; if(n===20)return '二十'; if(n===30)return '三十';
   return LUNAR_DAY_PREFIX[Math.floor(n/10)] + NUM.charAt(n%10);
 }
 function cnMonth(n){
-  if(n<=10)return NUM.charAt(n)+'月';
+  if(n===1)return '正月'; if(n<=10)return NUM.charAt(n)+'月';
   return (n===11?'冬':'臘')+'月';
 }
-function lunarText(now){
+function fallbackLunar(now){
   try{
     var o = {};
-    new Intl.DateTimeFormat('zh-u-ca-chinese',{timeZone:LUNAR_TZ,year:'numeric',month:'numeric',day:'numeric'})
+    new Intl.DateTimeFormat('zh-Hant-u-ca-chinese',{timeZone:LUNAR_TZ,year:'numeric',month:'long',day:'numeric'})
       .formatToParts(now).forEach(function(p){o[p.type]=p.value;});
-    var leap = /閏|leap/i.test(o.month||'');
-    var m = parseInt((o.month||'').replace(/[^0-9]/g,''),10);
-    var d = parseInt((o.day||'').replace(/[^0-9]/g,''),10);
-    var y = parseInt(o.relatedYear || '',10);
-    if(isNaN(y)) y = parseInt(parts(now,LUNAR_TZ,{year:'numeric'}).year,10);
-    if(isNaN(m)||isNaN(d)) return '--';
-    var gz = STEMS.charAt(((y-4)%10+10)%10)+BRANCHES.charAt(((y-4)%12+12)%12);
-    return gz+'年 '+(leap?'閏':'')+cnMonth(m)+cnDay(d);
-  }catch(e){return '農曆暫時未能顯示';}
+    var rawM = String(o.month||''), leap = /閏|闰|bis|leap/i.test(rawM);
+    var cleanM = rawM.replace(/閏|闰|月|bis|leap|\s/gi,'');
+    var m = parseInt(cleanM.replace(/[^0-9]/g,''),10); if(isNaN(m)) m = CN_MONTH_MAP[cleanM];
+    var d = parseInt(String(o.day||'').replace(/[^0-9]/g,''),10);
+    var y = parseInt(o.relatedYear||'',10) || parseInt(parts(now,LUNAR_TZ,{year:'numeric'}).year,10);
+    if(!m || !d) return '--';
+    var gz = STEMS.charAt(((y-4)%10+10)%10) + BRANCHES.charAt(((y-4)%12+12)%12);
+    return gz+'年'+(leap?'閏':'')+cnMonth(m)+cnDay(d);
+  }catch(e){return '--';}
+}
+function sunLon(utcMs){
+  var jd = utcMs / 86400000 + 2440587.5, T = (jd - 2451545.0) / 36525.0;
+  var L0 = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360;
+  var M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) % 360;
+  var Mr = M * Math.PI / 180;
+  var C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mr)
+        + (0.019993 - 0.000101 * T) * Math.sin(2 * Mr)
+        + 0.000289 * Math.sin(3 * Mr);
+  var omega = 125.04 - 1934.136 * T;
+  return (((L0 + C - 0.00569 - 0.00478 * Math.sin(omega * Math.PI / 180)) % 360) + 360) % 360;
+}
+function fallbackTerm(y, m, d){
+  var t0 = Date.UTC(y, m-1, d, 0, 0, 0) - 8 * 3600000;
+  var idx0 = Math.floor(sunLon(t0) / 15), idx1 = Math.floor(sunLon(t0 + 86400000) / 15);
+  var nextName = '', nextDate = '', fwd, back;
+  for(fwd=1; fwd<=20; fwd++){
+    var f0 = Math.floor(sunLon(t0 + fwd * 86400000) / 15);
+    var f1 = Math.floor(sunLon(t0 + (fwd + 1) * 86400000) / 15);
+    if(f0 !== f1){
+      nextName = SOLAR_TERMS[f1];
+      var nd = new Date(t0 + fwd * 86400000 + 8 * 3600000);
+      nextDate = (nd.getUTCMonth()+1)+'月'+nd.getUTCDate()+'日';
+      break;
+    }
+  }
+  if(idx0 !== idx1) return '今日'+SOLAR_TERMS[idx1]+' · '+nextName+' '+nextDate;
+  var diff = 1;
+  for(back=1; back<=20; back++){
+    var b0 = Math.floor(sunLon(t0 - back * 86400000) / 15);
+    var b1 = Math.floor(sunLon(t0 - (back - 1) * 86400000) / 15);
+    if(b0 !== b1){ diff = back; break; }
+  }
+  return SOLAR_TERMS[idx0]+'後第'+diff+'日 · '+nextName+' '+nextDate;
 }
 
-/* ===== 節氣（公式推算，個別年份可能有一日誤差）===== */
-var TERMS = [['小寒',1,5.4055],['大寒',1,20.12],['立春',2,3.87],['雨水',2,18.73],['驚蟄',3,5.63],['春分',3,20.646],
- ['清明',4,4.81],['穀雨',4,20.1],['立夏',5,5.52],['小滿',5,21.04],['芒種',6,5.678],['夏至',6,21.37],
- ['小暑',7,7.108],['大暑',7,22.83],['立秋',8,7.5],['處暑',8,23.13],['白露',9,7.646],['秋分',9,23.042],
- ['寒露',10,8.318],['霜降',10,23.438],['立冬',11,7.438],['小雪',11,22.36],['大雪',12,7.18],['冬至',12,21.94]];
-function termList(y){
-  var Y=y%100, out=[];
-  TERMS.forEach(function(t){
-    var L = t[1]<=2 ? Math.floor((Y-1)/4) : Math.floor(Y/4);
-    var day = Math.floor(Y*0.2422+t[2]) - L;
-    out.push({name:t[0],m:t[1],d:day,t:Date.UTC(y,t[1]-1,day)});
-  });
-  return out;
-}
-function termText(now){
-  var p = parts(now,LUNAR_TZ,{year:'numeric',month:'numeric',day:'numeric'});
-  var y=parseInt(p.year,10), today=Date.UTC(y,parseInt(p.month,10)-1,parseInt(p.day,10));
-  var all = termList(y-1).concat(termList(y),termList(y+1));
-  var prev=null,next=null,i;
-  for(i=0;i<all.length;i++){ if(all[i].t<=today)prev=all[i]; else {next=all[i];break;} }
-  var diff = Math.round((today-prev.t)/86400000);
-  var head = diff===0 ? '今日'+prev.name : prev.name+'後第 '+diff+' 日';
-  return head+' · '+next.name+' '+next.m+'月'+next.d+'日';
-}
 function tickCalendar(){
-  var now=new Date();
-  $('lunar').textContent = lunarText(now);
-  $('term').textContent = termText(now);
+  var now = new Date();
+  var p = parts(now, LUNAR_TZ, {year:'numeric',month:'numeric',day:'numeric'});
+  var y = parseInt(p.year,10), m = parseInt(p.month,10), d = parseInt(p.day,10);
+
+  if(typeof Solar !== 'undefined'){
+    try{
+      var solar = Solar.fromYmd(y, m, d);
+      var lunar = solar.getLunar();
+      var gz = lunar.getYearInGanZhi();
+      var lm = toTrad(lunar.getMonthInChinese()) + '月';
+      var ld = toTrad(lunar.getDayInChinese());
+      $('lunar').textContent = gz + '年' + lm + ld;
+
+      var curJq = lunar.getJieQi();
+      var nextJq = lunar.getNextJieQi(true);
+      if(curJq && nextJq && nextJq.getSolar().getYear()===y && nextJq.getSolar().getMonth()===m && nextJq.getSolar().getDay()===d){
+        nextJq = solar.next(1).getLunar().getNextJieQi(true);
+      }
+      var ns = nextJq ? nextJq.getSolar() : null;
+      var nextStr = (nextJq && ns) ? (toTrad(nextJq.getName()) + ' ' + ns.getMonth() + '月' + ns.getDay() + '日') : '';
+
+      if(curJq){
+        $('term').textContent = '今日' + toTrad(curJq) + (nextStr ? ' · ' + nextStr : '');
+      } else {
+        var prevJq = lunar.getPrevJieQi(true);
+        var ps = prevJq ? prevJq.getSolar() : null;
+        if(prevJq && ps){
+          var diff = Math.round((Date.UTC(y, m-1, d) - Date.UTC(ps.getYear(), ps.getMonth()-1, ps.getDay())) / 86400000);
+          $('term').textContent = toTrad(prevJq.getName()) + '後第' + diff + '日' + (nextStr ? ' · ' + nextStr : '');
+        } else {
+          $('term').textContent = fallbackTerm(y, m, d);
+        }
+      }
+      return;
+    }catch(e){}
+  }
+
+  $('lunar').textContent = fallbackLunar(now);
+  $('term').textContent = fallbackTerm(y, m, d);
 }
 
 /* ===== 天氣（Open-Meteo，免 key）===== */
 var S='fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 44 44"';
 var CLOUD='<path d="M13 30h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z" stroke="#F2F0EA"/>';
 var ICONS = {
- clear:'<svg '+S+' stroke="#E8B54A" role="img" aria-label="晴"><circle cx="22" cy="22" r="8"/><path d="M22 5v4M22 35v4M5 22h4M35 22h4M10 10l3 3M31 31l3 3M34 10l-3 3M13 31l-3 3"/></svg>',
- partly:'<svg '+S+' stroke="#E8B54A" role="img" aria-label="多雲"><circle cx="15" cy="15" r="6"/><path d="M15 3v3M15 24v3M3 15h3M24 15h3M6.5 6.5l2 2M23.5 6.5l-2 2"/><path d="M16 38h18a6 6 0 0 0 0-12 8 8 0 0 0-15 2 5 5 0 0 0-3 10z" stroke="#F2F0EA"/></svg>',
- cloud:'<svg '+S+' role="img" aria-label="陰">'+CLOUD+'</svg>',
- fog:'<svg '+S+' stroke="#9AA0A8" role="img" aria-label="霧"><path d="M8 14h28M12 22h24M8 30h28"/></svg>',
- rain:'<svg '+S+' role="img" aria-label="雨"><path d="M13 26h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z" stroke="#F2F0EA"/><path d="M14 32l-2 5M22 32l-2 5M30 32l-2 5" stroke="#7FB4FF"/></svg>',
- snow:'<svg '+S+' role="img" aria-label="雪"><path d="M13 26h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z" stroke="#F2F0EA"/><path d="M14 33v0M22 36v0M30 33v0" stroke="#CFE6FF" stroke-width="4"/></svg>',
- storm:'<svg '+S+' role="img" aria-label="雷暴"><path d="M13 26h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z" stroke="#F2F0EA"/><path d="M23 27l-4 6h5l-3 6" stroke="#E8B54A"/></svg>'
+  clear:'<svg '+S+' stroke="#E8B54A" role="img" aria-label="晴"><circle cx="22" cy="22" r="8"/><path d="M22 5v4M22 35v4M5 22h4M35 22h4M10 10l3 3M31 31l3 3M34 10l-3 3M13 31l-3 3"/></svg>',
+  partly:'<svg '+S+' stroke="#E8B54A" role="img" aria-label="多雲"><circle cx="15" cy="15" r="6"/><path d="M15 3v3M15 24v3M3 15h3M24 15h3M6.5 6.5l2 2M23.5 6.5l-2 2"/><path d="M16 38h18a6 6 0 0 0 0-12 8 8 0 0 0-15 2 5 5 0 0 0-3 10z" stroke="#F2F0EA"/></svg>',
+  cloud:'<svg '+S+' role="img" aria-label="陰">'+CLOUD+'</svg>',
+  fog:'<svg '+S+' stroke="#9AA0A8" role="img" aria-label="霧"><path d="M8 14h28M12 22h24M8 30h28"/></svg>',
+  rain:'<svg '+S+' role="img" aria-label="雨"><path d="M13 26h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z" stroke="#F2F0EA"/><path d="M14 32l-2 5M22 32l-2 5M30 32l-2 5" stroke="#7FB4FF"/></svg>',
+  snow:'<svg '+S+' role="img" aria-label="雪"><path d="M13 26h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z" stroke="#F2F0EA"/><path d="M14 33v0M22 36v0M30 33v0" stroke="#CFE6FF" stroke-width="4"/></svg>',
+  storm:'<svg '+S+' role="img" aria-label="雷暴"><path d="M13 26h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z" stroke="#F2F0EA"/><path d="M23 27l-4 6h5l-3 6" stroke="#E8B54A"/></svg>'
 };
 function wxInfo(c){
   if(c===0)return ['clear','晴'];
@@ -212,83 +450,227 @@ function loadWeather(){
   });
 }
 
-/* ===== Spotify（PKCE 登入，唔需要 secret）===== */
+/* ===== Spotify（PKCE 登入＋播放控制＋同步碼，自動繼承舊授權）===== */
 var REDIRECT = location.origin + location.pathname;
-var SCOPE = 'user-read-currently-playing user-read-playback-state';
+var SCOPE = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
+var DEFAULT_ART_SVG = $('art').innerHTML;
 var np = {playing:false, progress:0, duration:0, at:0};
-function ls(k,v){try{if(v===undefined)return localStorage.getItem(k); if(v===null)localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){return null;}}
-function rand(n){var a=new Uint8Array(n),s='',cs='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';crypto.getRandomValues(a);for(var i=0;i<n;i++)s+=cs.charAt(a[i]%cs.length);return s;}
-function b64url(buf){var s='',b=new Uint8Array(buf);for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-function showMsg(t,btn){$('song').textContent=t;$('connect').style.display=btn?'':'none';$('prog').style.display=btn?'none':'';}
-function connect(){
-  var v=rand(64); ls('sp_verifier',v);
-  crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(h){
-    location.href='https://accounts.spotify.com/authorize?response_type=code&client_id='+SPOTIFY_CLIENT_ID+
-      '&scope='+encodeURIComponent(SCOPE)+'&redirect_uri='+encodeURIComponent(REDIRECT)+
-      '&code_challenge_method=S256&code_challenge='+b64url(h);
+
+function getClientId(){
+  return (ls('sp_client_id') || DEFAULT_SPOTIFY_CLIENT_ID || '').trim();
+}
+function rand(n){
+  var a=new Uint8Array(n),s='',cs='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+  crypto.getRandomValues(a);
+  for(var i=0;i<n;i++)s+=cs.charAt(a[i]%cs.length);
+  return s;
+}
+function b64url(buf){
+  var s='',b=new Uint8Array(buf);
+  for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function startLogin(){
+  var cid = getClientId();
+  if(!cid){ openModal('請先輸入 Spotify Client ID'); return; }
+  var v = rand(64);
+  ls('sp_code_verifier', v);
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function(h){
+    location.href = 'https://accounts.spotify.com/authorize?response_type=code'
+      + '&client_id=' + encodeURIComponent(cid)
+      + '&scope=' + encodeURIComponent(SCOPE)
+      + '&redirect_uri=' + encodeURIComponent(REDIRECT)
+      + '&code_challenge_method=S256'
+      + '&code_challenge=' + b64url(h);
   });
 }
+function saveTokens(j){
+  ls('sp_access_token', j.access_token);
+  ls('sp_expires_at', String(Date.now() + (j.expires_in || 3600) * 1000));
+  if(j.refresh_token) ls('sp_refresh_token', j.refresh_token);
+}
 function tokenRequest(body){
-  return fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body})
-   .then(function(r){return r.json();}).then(function(j){
-     if(!j.access_token)throw new Error('token');
-     ls('sp_access',j.access_token); ls('sp_expiry',String(Date.now()+j.expires_in*1000-60000));
-     if(j.refresh_token)ls('sp_refresh',j.refresh_token);
-     return j.access_token;
-   });
+  return fetch('https://accounts.spotify.com/api/token',{
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:body
+  }).then(function(r){return r.json();}).then(function(j){
+    if(!j.access_token) throw new Error('token');
+    saveTokens(j);
+    return j.access_token;
+  });
 }
 function getToken(){
-  var t=ls('sp_access'), exp=parseInt(ls('sp_expiry')||'0',10), r=ls('sp_refresh');
-  if(t&&Date.now()<exp)return Promise.resolve(t);
-  if(!r)return Promise.reject(new Error('nologin'));
-  return tokenRequest('grant_type=refresh_token&refresh_token='+encodeURIComponent(r)+'&client_id='+SPOTIFY_CLIENT_ID);
+  var cid = getClientId();
+  var t = ls('sp_access_token');
+  var exp = parseInt(ls('sp_expires_at') || '0', 10);
+  var r = ls('sp_refresh_token');
+  if(!cid) return Promise.reject(new Error('nocid'));
+  if(t && Date.now() < exp - 120000) return Promise.resolve(t);
+  if(!r) return Promise.reject(new Error('nologin'));
+  return tokenRequest('grant_type=refresh_token&refresh_token='+encodeURIComponent(r)+'&client_id='+encodeURIComponent(cid));
+}
+function setConnectedUI(connected){
+  $('connect').classList.toggle('hidden', connected);
+  $('sp-btns').classList.toggle('hidden', !connected);
+  $('prog').classList.toggle('hidden', !connected);
+}
+function showIdle(srcText, songText){
+  np.playing = false; np.duration = 0;
+  $('sp-src').textContent = srcText || 'SPOTIFY';
+  $('song').textContent = songText || '未有播放';
+  $('btn-play').textContent = '▶';
+  $('fill').style.width = '0%';
+  $('pos').textContent = '0:00';
+  $('dur').textContent = '0:00';
+  if($('art').getAttribute('data-src')){
+    $('art').removeAttribute('data-src');
+    $('art').innerHTML = DEFAULT_ART_SVG;
+  }
 }
 function pollSpotify(){
   getToken().then(function(t){
-    return fetch('https://api.spotify.com/v1/me/player/currently-playing',{headers:{Authorization:'Bearer '+t}});
+    setConnectedUI(true);
+    return fetch('https://api.spotify.com/v1/me/player',{headers:{Authorization:'Bearer '+t}});
   }).then(function(r){
-    if(r.status===204){np.playing=false;showIdle();return;}
-    if(r.status===401){ls('sp_access',null);return;}
+    if(!r) return;
+    if(r.status === 204){ showIdle('SPOTIFY · 待命中', '未有播放'); return; }
+    if(r.status === 401){ ls('sp_access_token', null); return; }
+    if(!r.ok) return;
     return r.json().then(function(j){
-      if(!j||!j.item){showIdle();return;}
-      var it=j.item, art=(it.album&&it.album.images&&it.album.images.length)?it.album.images[it.album.images.length>1?1:0].url:'';
-      $('song').innerHTML='';
-      var s=document.createElement('span'); s.textContent=' · '+(it.artists||[]).map(function(a){return a.name;}).join(', ');
-      $('song').appendChild(document.createTextNode(it.name)); $('song').appendChild(s);
-      if(art && $('art').getAttribute('data-src')!==art){$('art').setAttribute('data-src',art);$('art').innerHTML='<img alt="" src="'+art+'">';}
-      np={playing:j.is_playing,progress:j.progress_ms,duration:it.duration_ms,at:Date.now()};
-      showMsg(null,false); $('song').style.display='';
+      if(!j || !j.item){ showIdle('SPOTIFY · 已連線', '未有播放'); return; }
+      var it = j.item;
+      var dev = (j.device && j.device.name) ? (' · ' + j.device.name) : '';
+      $('sp-src').textContent = (j.is_playing ? 'SPOTIFY 正在播放' : 'SPOTIFY 已暫停') + dev;
+      $('btn-play').textContent = j.is_playing ? '⏸' : '▶';
+
+      $('song').innerHTML = '';
+      $('song').appendChild(document.createTextNode(it.name || '未知曲目'));
+      var artists = (it.artists || []).map(function(a){return a.name;}).join(', ');
+      if(artists){
+        var sp = document.createElement('span');
+        sp.textContent = ' · ' + artists;
+        $('song').appendChild(sp);
+      }
+
+      var imgs = (it.album && it.album.images) ? it.album.images : [];
+      var artUrl = imgs.length ? imgs[imgs.length > 1 ? imgs.length - 1 : 0].url : '';
+      if(artUrl && $('art').getAttribute('data-src') !== artUrl){
+        $('art').setAttribute('data-src', artUrl);
+        $('art').innerHTML = '<img alt="" src="' + artUrl + '">';
+      }
+      np = {playing: Boolean(j.is_playing), progress: j.progress_ms || 0, duration: it.duration_ms || 0, at: Date.now()};
       renderProgress();
     });
   }).catch(function(e){
-    if(!SPOTIFY_CLIENT_ID){showMsg('未設定 Spotify Client ID',false);$('prog').style.display='none';}
-    else if(e&&e.message==='nologin'){showMsg('未連接 Spotify',true);}
+    setConnectedUI(false);
+    if(e && e.message === 'nocid'){
+      showIdle('SPOTIFY', '點右方「連接 Spotify」或 ⚙️ 設定 Client ID');
+    } else {
+      showIdle('SPOTIFY', '未連接 Spotify');
+    }
   });
 }
-function showIdle(){showMsg('未有播放',false);$('fill').style.width='0';$('pos').textContent='0:00';$('dur').textContent='0:00';}
 function renderProgress(){
-  if(!np.duration)return;
-  var p=np.progress+(np.playing?Date.now()-np.at:0); if(p>np.duration)p=np.duration;
-  $('fill').style.width=(p/np.duration*100)+'%'; $('pos').textContent=mmss(p); $('dur').textContent=mmss(np.duration);
+  if(!np.duration) return;
+  var p = np.progress + (np.playing ? Date.now() - np.at : 0);
+  if(p > np.duration) p = np.duration;
+  $('fill').style.width = (p / np.duration * 100).toFixed(1) + '%';
+  $('pos').textContent = mmss(p);
+  $('dur').textContent = mmss(np.duration);
 }
+function sendCmd(method, endpoint){
+  getToken().then(function(t){
+    return fetch('https://api.spotify.com/v1/me/player/' + endpoint, {
+      method: method,
+      headers: {Authorization: 'Bearer ' + t}
+    });
+  }).then(function(){
+    setTimeout(pollSpotify, 450);
+  }).catch(function(){});
+}
+
+$('connect').onclick = startLogin;
+$('btn-play').onclick = function(){ sendCmd('PUT', np.playing ? 'pause' : 'play'); };
+$('btn-prev').onclick = function(){ sendCmd('POST', 'previous'); };
+$('btn-next').onclick = function(){ sendCmd('POST', 'next'); };
+
+/* ===== 設定與同步彈窗 ===== */
+function openModal(msg){
+  $('in-redirect').value = REDIRECT;
+  $('in-cid').value = getClientId();
+  $('m-hint').textContent = msg || '';
+  $('sp-modal').classList.remove('hidden');
+}
+function closeModal(){ $('sp-modal').classList.add('hidden'); }
+
+$('btn-settings').onclick = function(){ openModal(''); };
+$('m-close').onclick = closeModal;
+$('sp-modal').addEventListener('click', function(e){ if(e.target === $('sp-modal')) closeModal(); });
+
+$('m-login').onclick = function(){
+  var cid = $('in-cid').value.trim();
+  if(!cid){ $('m-hint').textContent = '請先貼上 32 位 Spotify Client ID'; return; }
+  ls('sp_client_id', cid);
+  startLogin();
+};
+$('m-logout').onclick = function(){
+  ['sp_access_token','sp_refresh_token','sp_expires_at','sp_code_verifier'].forEach(function(k){ ls(k, null); });
+  setConnectedUI(false);
+  showIdle('SPOTIFY', '已登出，可隨時重新連接');
+  $('m-hint').textContent = '已清除本機授權。';
+};
+$('m-export').onclick = function(){
+  var cid = getClientId(), rt = ls('sp_refresh_token');
+  if(!cid || !rt){ $('m-hint').textContent = '請先喺 Safari 登入，先可以匯出同步碼。'; return; }
+  var code = btoa(JSON.stringify({c: cid, r: rt}));
+  $('in-sync').value = code;
+  $('in-sync').focus();
+  $('in-sync').select();
+  try{ document.execCommand('copy'); }catch(e){}
+  $('m-hint').textContent = '同步碼已產生（請複製並貼入主畫面 App 按套用）。';
+};
+$('m-import').onclick = function(){
+  try{
+    var d = JSON.parse(atob($('in-sync').value.trim()));
+    if(!d.c || !d.r) throw new Error('bad');
+    ls('sp_client_id', d.c);
+    ls('sp_refresh_token', d.r);
+    ls('sp_access_token', null);
+    ls('sp_expires_at', '0');
+    $('m-hint').textContent = '套用成功，同步中…';
+    pollSpotify();
+    closeModal();
+  }catch(e){
+    $('m-hint').textContent = '同步碼格式唔啱，請確認已完整複製。';
+  }
+};
+
 function initSpotify(){
-  $('connect').onclick=connect;
-  if(!SPOTIFY_CLIENT_ID){showMsg('未設定 Spotify Client ID',false);$('prog').style.display='none';return;}
-  var code=(location.search.match(/[?&]code=([^&]+)/)||[])[1];
+  var code = (location.search.match(/[?&]code=([^&]+)/) || [])[1];
   if(code){
-    history.replaceState(null,'',location.pathname);
-    tokenRequest('grant_type=authorization_code&code='+code+'&redirect_uri='+encodeURIComponent(REDIRECT)+
-      '&client_id='+SPOTIFY_CLIENT_ID+'&code_verifier='+ls('sp_verifier')).then(pollSpotify).catch(function(){showMsg('連接失敗，請再試',true);});
-  } else { pollSpotify(); }
-  setInterval(pollSpotify,5000);
-  setInterval(renderProgress,1000);
+    history.replaceState(null, '', location.pathname);
+    var cid = getClientId(), ver = ls('sp_code_verifier');
+    if(cid && ver){
+      tokenRequest('grant_type=authorization_code&code='+encodeURIComponent(code)
+        + '&redirect_uri='+encodeURIComponent(REDIRECT)
+        + '&client_id='+encodeURIComponent(cid)
+        + '&code_verifier='+encodeURIComponent(ver))
+        .then(pollSpotify)
+        .catch(function(){ setConnectedUI(false); showIdle('SPOTIFY', '連接失敗，請按連接重試'); });
+    }
+  } else {
+    pollSpotify();
+  }
+  setInterval(pollSpotify, 5000);
+  setInterval(renderProgress, 1000);
 }
 
 /* ===== 啟動 ===== */
 tickClocks(); tickCalendar(); loadWeather(); initSpotify();
-setInterval(tickClocks,1000);
-setInterval(tickCalendar,60000);
-setInterval(loadWeather,900000);
+setInterval(tickClocks, 1000);
+setInterval(tickCalendar, 60000);
+setInterval(loadWeather, 900000);
 </script>
 </body>
 </html>
