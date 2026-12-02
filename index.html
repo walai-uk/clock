@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="兩地時鐘">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Noto+Sans+HK:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+HK:wght@300;400;500&display=swap">
 <style>
 :root{
   --bg:#0C0E11;
@@ -56,20 +56,20 @@ html,body{
 
 .time{
   display:inline-flex;align-items:baseline;white-space:nowrap;
-  font-family:'Inter',sans-serif;font-weight:300;
+  font-family:'Inter',sans-serif;font-weight:500;
   font-size:min(10.8vw,19.4vh);line-height:1.02;letter-spacing:-2px;
   font-variant-numeric:tabular-nums;
 }
 .time .sec{
-  font-size:.38em;font-weight:300;opacity:.72;
+  font-size:.38em;font-weight:400;opacity:.72;
   margin-left:5px;letter-spacing:0;
 }
-.date{font-size:13.5px;color:var(--muted);margin-top:3px}
+.date{font-size:17.5px;font-weight:500;color:var(--muted);margin-top:3px;white-space:nowrap}
 
 .wx{display:flex;align-items:center;gap:12px;margin-top:10px}
 .wx svg{width:42px;height:42px;flex:none}
 .temp{font-family:'Inter',sans-serif;font-size:29px;font-weight:400;line-height:1}
-.cond{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.cond{font-size:13.5px;color:var(--muted);margin-top:4px;white-space:nowrap}
 
 /* 中間：農曆及二十四節氣列 */
 .bar{
@@ -256,13 +256,18 @@ function tickClocks(){
     var el = $('c'+i);
     var p = parts(now, c.tz, {
       hour:'2-digit',minute:'2-digit',second:'2-digit',
-      hour12:false,weekday:'short',month:'numeric',day:'numeric'
+      hour12:false,weekday:'short',year:'numeric',month:'numeric',day:'2-digit'
     });
     var h = p.hour === '24' ? '00' : p.hour;
     q(el,'hm').textContent = h + ':' + p.minute;
     q(el,'sec').textContent = p.second;
-    var wd = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[p.weekday];
-    q(el,'date').textContent = parseInt(p.month,10)+'月'+parseInt(p.day,10)+'日 · '+WEEK[wd];
+    if(i === 0){
+      var pEn = parts(now, c.tz, {day:'2-digit',month:'long',year:'numeric'});
+      q(el,'date').textContent = pEn.day + ' ' + pEn.month + ' ' + pEn.year;
+    } else {
+      var wd = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[p.weekday];
+      q(el,'date').textContent = parseInt(p.month,10)+'月'+parseInt(p.day,10)+'日 · '+WEEK[wd];
+    }
   });
 }
 
