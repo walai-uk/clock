@@ -69,7 +69,7 @@ html,body{
 .wx{display:flex;align-items:center;gap:12px;margin-top:10px}
 .wx svg{width:42px;height:42px;flex:none}
 .temp{font-family:'Inter',sans-serif;font-size:29px;font-weight:400;line-height:1}
-.cond{font-size:13.5px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.cond{font-size:15.5px;font-weight:500;color:var(--muted);margin-top:4px;white-space:nowrap}
 
 /* 中間：農曆及二十四節氣列 */
 .bar{
@@ -134,7 +134,7 @@ html,body{
     <!-- 左：牛津（淺綠） -->
     <div class="city oxford" id="c0">
       <div class="city-inner">
-        <div class="name">牛津 Oxford</div>
+        <div class="name">Oxford 牛津</div>
         <div class="time"><span data-r="hm">--:--</span><span class="sec" data-r="sec">--</span></div>
         <div class="date" data-r="date">&nbsp;</div>
         <div class="wx">
@@ -256,14 +256,14 @@ function tickClocks(){
     var el = $('c'+i);
     var p = parts(now, c.tz, {
       hour:'2-digit',minute:'2-digit',second:'2-digit',
-      hour12:false,weekday:'short',year:'numeric',month:'numeric',day:'2-digit'
+      hour12:false,weekday:'short',year:'numeric',month:'numeric',day:'numeric'
     });
     var h = p.hour === '24' ? '00' : p.hour;
     q(el,'hm').textContent = h + ':' + p.minute;
     q(el,'sec').textContent = p.second;
     if(i === 0){
-      var pEn = parts(now, c.tz, {day:'2-digit',month:'long',year:'numeric'});
-      q(el,'date').textContent = pEn.day + ' ' + pEn.month + ' ' + pEn.year;
+      var pEn = parts(now, c.tz, {day:'numeric',month:'long',year:'numeric',weekday:'short'});
+      q(el,'date').textContent = pEn.day + ' ' + pEn.month + ' ' + pEn.year + ' · ' + pEn.weekday.toUpperCase();
     } else {
       var wd = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[p.weekday];
       q(el,'date').textContent = parseInt(p.month,10)+'月'+parseInt(p.day,10)+'日 · '+WEEK[wd];
